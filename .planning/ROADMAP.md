@@ -23,7 +23,7 @@
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Project Foundation | 0/2 | Not started | - |
-| 2. Schema Introspection | 0/? | Not started | - |
+| 2. Schema Introspection | 0/3 | Not started | - |
 | 3. Type Mapping | 0/? | Not started | - |
 | 4. Code Generation | 0/? | Not started | - |
 | 5. File Output | 0/? | Not started | - |
@@ -59,7 +59,12 @@ Plans:
   2. Primary key columns are correctly identified for all tables in the target schema
   3. Foreign key relationships (source column → referenced table + column) are correctly captured
   4. PostgreSQL enum types and their ordered variant lists are fully represented in the in-memory schema
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 02-01-PLAN.md — Define clean schema types (DatabaseSchema, Table, Column, ForeignKey, PgEnum) and wire pub mod declarations in lib.rs
+- [ ] 02-02-PLAN.md — TDD: implement assembly functions in introspect.rs with unit tests (pure Rust, no DB required)
+- [ ] 02-03-PLAN.md — SQL query layer (4 fetch functions + pub async fn introspect()) wired into run() with human verification
 
 ### Phase 3: Type Mapping
 **Goal**: Every PostgreSQL column type encountered in practice maps to a correct, importable Python type annotation — including composite cases like arrays and USER-DEFINED enum types.
