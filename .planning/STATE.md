@@ -19,7 +19,7 @@
 | Field | Value |
 |-------|-------|
 | **Current Phase** | 1 — Project Foundation |
-| **Current Plan** | 2 of 6 (01-01 complete) |
+| **Current Plan** | 3 of 6 (01-01, 01-02 complete) |
 | **Phase Status** | In Progress |
 | **Overall Progress** | 0/7 phases complete |
 
@@ -33,7 +33,7 @@ Progress: [░░░░░░░] 0/7 phases
 
 | Phase | Status | Completed |
 |-------|--------|-----------|
-| 1. Project Foundation | In Progress (1/6 plans done) | - |
+| 1. Project Foundation | In Progress (2/6 plans done) | - |
 | 2. Schema Introspection | Not started | - |
 | 3. Type Mapping | Not started | - |
 | 4. Code Generation | Not started | - |
@@ -105,9 +105,10 @@ Progress: [░░░░░░░] 0/7 phases
 | Phase | Plan | Duration | Tasks | Files |
 |-------|------|----------|-------|-------|
 | 01-project-foundation | 01 | 1min | 1 | 2 |
+| 01-project-foundation | 02 | 2min | 2 | 3 |
 
 ---
 
 *State initialized: 2026-02-24*
-*Last updated: 2026-02-24 — completed 01-01 (Cargo dependencies)*
-*Stopped at: Completed 01-01-PLAN.md*
+*Last updated: 2026-02-24 — completed 01-02 (CLI skeleton)*
+*Stopped at: Completed 01-02-PLAN.md*

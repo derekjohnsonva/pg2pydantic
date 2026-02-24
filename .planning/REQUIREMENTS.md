@@ -61,7 +61,7 @@
 
 ### Security
 
-- [ ] **SEC-01**: `DATABASE_URL` value is never interpolated into log output, error messages, or panic strings
+- [x] **SEC-01**: `DATABASE_URL` value is never interpolated into log output, error messages, or panic strings
 
 ## v2 Requirements
 
@@ -105,7 +105,7 @@
 | CONN-02 | Phase 1 — Project Foundation | Complete |
 | CONN-03 | Phase 1 — Project Foundation | Complete |
 | CONN-04 | Phase 1 — Project Foundation | Complete |
-| SEC-01 | Phase 1 — Project Foundation | Pending |
+| SEC-01 | Phase 1 — Project Foundation | Complete |
 | INTR-01 | Phase 2 — Schema Introspection | Pending |
 | INTR-02 | Phase 2 — Schema Introspection | Pending |
 | INTR-03 | Phase 2 — Schema Introspection | Pending |

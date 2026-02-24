@@ -7,11 +7,14 @@
 ```
 [project-root]/
 ├── Cargo.toml              # Rust project configuration
+├── Cargo.lock              # Reproducible dependency resolution
 ├── src/
-│   └── main.rs             # Application entry point
+│   ├── main.rs             # Thin entry point: pg2pydantic::run() + exit(1)
+│   ├── lib.rs              # Module root: pub mod cli; pub async fn run()
+│   └── cli.rs              # Clap Parser: --database-url (env=DATABASE_URL), --schema, --output
 ├── app/
 │   └── models/
-│       └── generated.py   # Generated Pydantic models
+│       └── generated.py   # Generated Pydantic models (future output)
 ├── .gitignore              # Git ignore patterns
 ├── .gitattributes          # Git attributes
 ├── planning_doc.md         # Production planning document
@@ -45,15 +48,16 @@
 ## Key File Locations
 
 **Entry Points:**
-- `src/main.rs`: Main application entry point that runs the CLI tool
+- `src/main.rs`: Thin entry point — delegates to `pg2pydantic::run()`, maps errors to `eprintln!` + `exit(1)`
+- `src/lib.rs`: Library root — `pub async fn run()` + private `connect()` with static error context
 
 **Configuration:**
 - `Cargo.toml`: Rust project configuration with dependencies and metadata
 - `.gitignore`: Git ignore patterns (excludes target/ directory)
 
 **Core Logic:**
-- `src/main.rs`: CLI entry point and application bootstrap
-- `src/cli.rs`: Command-line interface definitions (planned)
+- `src/lib.rs`: Module root — `pub async fn run()`, private `connect()` (PgPoolOptions max_connections=1)
+- `src/cli.rs`: Clap Parser struct with `database_url` (env=DATABASE_URL), `schema`, `output` fields
 - `src/schema.rs`: Internal schema representation layer (planned)
 - `src/introspect/`: PostgreSQL schema introspection modules (planned)
 - `src/generator/`: Python code generation modules (planned)
