@@ -14,10 +14,10 @@
 
 ### Schema Introspection
 
-- [ ] **INTR-01**: Introspects tables and columns (name, data type, nullability, default presence, ordinal position)
-- [ ] **INTR-02**: Introspects primary key constraints per table
-- [ ] **INTR-03**: Introspects foreign key relationships (column → referenced table + column)
-- [ ] **INTR-04**: Introspects PostgreSQL enum types and their ordered variants
+- [x] **INTR-01**: Introspects tables and columns (name, data type, nullability, default presence, ordinal position)
+- [x] **INTR-02**: Introspects primary key constraints per table
+- [x] **INTR-03**: Introspects foreign key relationships (column → referenced table + column)
+- [x] **INTR-04**: Introspects PostgreSQL enum types and their ordered variants
 
 ### Type Mapping
 
@@ -106,10 +106,10 @@
 | CONN-03 | Phase 1 — Project Foundation | Complete |
 | CONN-04 | Phase 1 — Project Foundation | Complete |
 | SEC-01 | Phase 1 — Project Foundation | Complete |
-| INTR-01 | Phase 2 — Schema Introspection | Pending |
-| INTR-02 | Phase 2 — Schema Introspection | Pending |
-| INTR-03 | Phase 2 — Schema Introspection | Pending |
-| INTR-04 | Phase 2 — Schema Introspection | Pending |
+| INTR-01 | Phase 2 — Schema Introspection | Complete |
+| INTR-02 | Phase 2 — Schema Introspection | Complete |
+| INTR-03 | Phase 2 — Schema Introspection | Complete |
+| INTR-04 | Phase 2 — Schema Introspection | Complete |
 | TYPE-01 | Phase 3 — Type Mapping | Pending |
 | TYPE-02 | Phase 3 — Type Mapping | Pending |
 | TYPE-03 | Phase 3 — Type Mapping | Pending |
