@@ -1,0 +1,102 @@
+# Project State: pg2pydantic
+
+*This file is the persistent memory for the current project session. It is updated after every plan and every phase.*
+
+---
+
+## Project Reference
+
+**Core Value:** Eliminate schema drift between the database and Python models — the generated file is the single source of truth, enforced by CI.
+
+**What this is:** A Rust CLI tool that introspects a Supabase/PostgreSQL database schema and generates deterministic, production-grade Pydantic v2 models. Emits a single `generated.py` with typed `Base`, `Create`, `Update`, and `Read` model variants for every table, plus `str, Enum` classes for every PostgreSQL enum type.
+
+**Current Focus:** Phase 1 — Project Foundation
+
+---
+
+## Current Position
+
+| Field | Value |
+|-------|-------|
+| **Current Phase** | 1 — Project Foundation |
+| **Current Plan** | None (not yet started) |
+| **Phase Status** | Not started |
+| **Overall Progress** | 0/7 phases complete |
+
+```
+Progress: [░░░░░░░] 0/7 phases
+```
+
+---
+
+## Phase Status
+
+| Phase | Status | Completed |
+|-------|--------|-----------|
+| 1. Project Foundation | Not started | - |
+| 2. Schema Introspection | Not started | - |
+| 3. Type Mapping | Not started | - |
+| 4. Code Generation | Not started | - |
+| 5. File Output | Not started | - |
+| 6. Testing | Not started | - |
+| 7. CI Integration | Not started | - |
+
+---
+
+## Key Decisions (Locked)
+
+| Decision | Rationale |
+|----------|-----------|
+| Use `sqlx 0.8` (not 0.7) | 0.8 is current; runtime queries not compile-time checked so migration risk is low; 0.7 is behind on security patches |
+| Prefer env var for `DATABASE_URL` | CLI `--database-url` flag exposes credentials in `ps aux`; env var is safer |
+| Create `lib.rs` as module root | Without it, `cargo test --lib` has no surface area; all logic must be importable |
+| Use `tempfile` crate for atomic writes | Cross-platform; manual POSIX rename fails on Windows |
+| Skip `itertools` unless a concrete need arises | Listed in planning doc but no specific usage identified; adds compile time for no benefit |
+| Commit `generated.py` to VCS | Enables CI diff-check for schema drift detection |
+| Use `max_connections(1)` for connection pool | This is a short-lived CLI; default pool size (10) is wasteful |
+| Use `tokio::join!` for introspection queries | The 4 catalog queries are logically independent; run concurrently to reduce wall time |
+
+---
+
+## Accumulated Context
+
+### Architecture Notes
+- Entry point: thin `src/main.rs` → calls into `src/lib.rs`
+- CLI layer: `src/cli.rs` (clap 4 derive macros)
+- Schema layer: `src/schema.rs` (structs: `DatabaseSchema`, `Table`, `Column`, `ForeignKey`, `PgEnum`) + `src/introspect/` module
+- Generator layer: `src/generator/` module (`src/generator/python.rs`)
+- Internal schema representation is the contract between introspection and generation layers
+
+### Security Requirements (Non-Negotiable)
+- `DATABASE_URL` must NEVER appear in log output, error messages, panic strings, or `--help` value examples
+- Use `clap`'s `env` attribute so value comes from environment without appearing in process arg list
+- When wrapping sqlx errors with `with_context()`, never interpolate the connection URL
+
+### Type Mapping Edge Cases to Remember
+- PostgreSQL arrays: inner type requires `pg_type` catalog lookup — NOT string suffix matching (`_int4` etc.)
+- `USER-DEFINED` data type in `information_schema`: requires secondary lookup to resolve actual enum name
+- Enum value normalization: spaces → `_`, hyphens → `_`, leading digits → prefix with `_`, non-alphanumeric stripped
+
+### Test Strategy
+- `src/lib.rs` exposes all testable modules via `pub mod`
+- Unit tests: type mapping (all 9 cases) + enum normalization (edge cases)
+- Snapshot tests: `insta` crate, fixture schema → full generated output verified byte-for-byte
+
+---
+
+## Todos / Open Questions
+
+- [ ] Decide on fixture schema design for snapshot tests (Phase 6) — needs enough variety to exercise all type cases
+- [ ] Confirm whether `generated.py` path convention is `app/models/generated.py` or configurable default
+- [ ] Verify GitHub Actions secret name convention for `DATABASE_URL` (Phase 7)
+
+---
+
+## Blockers
+
+*None — Phase 1 can begin immediately.*
+
+---
+
+*State initialized: 2026-02-24*
+*Last updated: 2026-02-24 after roadmap creation*

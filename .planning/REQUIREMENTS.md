@@ -101,40 +101,40 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CONN-01 | Phase 1 | Pending |
-| CONN-02 | Phase 1 | Pending |
-| CONN-03 | Phase 1 | Pending |
-| CONN-04 | Phase 1 | Pending |
-| INTR-01 | Phase 2 | Pending |
-| INTR-02 | Phase 2 | Pending |
-| INTR-03 | Phase 2 | Pending |
-| INTR-04 | Phase 2 | Pending |
-| TYPE-01 | Phase 3 | Pending |
-| TYPE-02 | Phase 3 | Pending |
-| TYPE-03 | Phase 3 | Pending |
-| TYPE-04 | Phase 3 | Pending |
-| TYPE-05 | Phase 3 | Pending |
-| TYPE-06 | Phase 3 | Pending |
-| TYPE-07 | Phase 3 | Pending |
-| TYPE-08 | Phase 3 | Pending |
-| TYPE-09 | Phase 3 | Pending |
-| GEN-01 | Phase 4 | Pending |
-| GEN-02 | Phase 4 | Pending |
-| GEN-03 | Phase 4 | Pending |
-| GEN-04 | Phase 4 | Pending |
-| GEN-05 | Phase 4 | Pending |
-| GEN-06 | Phase 4 | Pending |
-| GEN-07 | Phase 4 | Pending |
-| GEN-08 | Phase 4 | Pending |
-| GEN-09 | Phase 4 | Pending |
-| FILE-01 | Phase 5 | Pending |
-| FILE-02 | Phase 5 | Pending |
-| FILE-03 | Phase 5 | Pending |
-| TEST-01 | Phase 6 | Pending |
-| TEST-02 | Phase 6 | Pending |
-| TEST-03 | Phase 6 | Pending |
-| CI-01 | Phase 7 | Pending |
-| SEC-01 | Phase 1 | Pending |
+| CONN-01 | Phase 1 — Project Foundation | Pending |
+| CONN-02 | Phase 1 — Project Foundation | Pending |
+| CONN-03 | Phase 1 — Project Foundation | Pending |
+| CONN-04 | Phase 1 — Project Foundation | Pending |
+| SEC-01 | Phase 1 — Project Foundation | Pending |
+| INTR-01 | Phase 2 — Schema Introspection | Pending |
+| INTR-02 | Phase 2 — Schema Introspection | Pending |
+| INTR-03 | Phase 2 — Schema Introspection | Pending |
+| INTR-04 | Phase 2 — Schema Introspection | Pending |
+| TYPE-01 | Phase 3 — Type Mapping | Pending |
+| TYPE-02 | Phase 3 — Type Mapping | Pending |
+| TYPE-03 | Phase 3 — Type Mapping | Pending |
+| TYPE-04 | Phase 3 — Type Mapping | Pending |
+| TYPE-05 | Phase 3 — Type Mapping | Pending |
+| TYPE-06 | Phase 3 — Type Mapping | Pending |
+| TYPE-07 | Phase 3 — Type Mapping | Pending |
+| TYPE-08 | Phase 3 — Type Mapping | Pending |
+| TYPE-09 | Phase 3 — Type Mapping | Pending |
+| GEN-01 | Phase 4 — Code Generation | Pending |
+| GEN-02 | Phase 4 — Code Generation | Pending |
+| GEN-03 | Phase 4 — Code Generation | Pending |
+| GEN-04 | Phase 4 — Code Generation | Pending |
+| GEN-05 | Phase 4 — Code Generation | Pending |
+| GEN-06 | Phase 4 — Code Generation | Pending |
+| GEN-07 | Phase 4 — Code Generation | Pending |
+| GEN-08 | Phase 4 — Code Generation | Pending |
+| GEN-09 | Phase 4 — Code Generation | Pending |
+| FILE-01 | Phase 5 — File Output | Pending |
+| FILE-02 | Phase 5 — File Output | Pending |
+| FILE-03 | Phase 5 — File Output | Pending |
+| TEST-01 | Phase 6 — Testing | Pending |
+| TEST-02 | Phase 6 — Testing | Pending |
+| TEST-03 | Phase 6 — Testing | Pending |
+| CI-01 | Phase 7 — CI Integration | Pending |
 
 **Coverage:**
 - v1 requirements: 34 total
@@ -143,4 +143,4 @@
 
 ---
 *Requirements defined: 2026-02-24*
-*Last updated: 2026-02-24 after initial definition*
+*Last updated: 2026-02-24 after roadmap creation — phase names added to traceability table*
