@@ -42,16 +42,78 @@ const SQL_ENUMS: &str = ""; // filled in Plan 03
 /// Assemble raw query rows into a clean `DatabaseSchema`.
 ///
 /// This is a pure function — no async, no database, fully unit-testable.
-/// Tables are sorted alphabetically by name. Columns within each table are
-/// sorted by ordinal_position. Enum variants preserve insertion order from
-/// the (already-sorted) query results.
+/// Tables are sorted alphabetically by name (BTreeMap gives this for free).
+/// Columns within each table are sorted by ordinal_position.
+/// Enum variants preserve insertion order from the (already-sorted) query results.
 pub(crate) fn assemble(
-    _raw_columns: Vec<RawColumn>,
-    _raw_pks: Vec<RawPkRow>,
-    _raw_fks: Vec<RawFkRow>,
-    _raw_enums: Vec<RawEnumRow>,
+    raw_columns: Vec<RawColumn>,
+    raw_pks: Vec<RawPkRow>,
+    raw_fks: Vec<RawFkRow>,
+    raw_enums: Vec<RawEnumRow>,
 ) -> DatabaseSchema {
-    todo!("implement assemble — GREEN phase")
+    // Build PK lookup: table_name → Vec<column_name> (rows already ordered by ordinal_position from SQL)
+    let mut pk_map: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for row in raw_pks {
+        pk_map
+            .entry(row.table_name)
+            .or_default()
+            .push(row.column_name);
+    }
+
+    // Build FK lookup: table_name → Vec<ForeignKey>
+    let mut fk_map: BTreeMap<String, Vec<ForeignKey>> = BTreeMap::new();
+    for row in raw_fks {
+        fk_map.entry(row.table_name).or_default().push(ForeignKey {
+            column_name: row.column_name,
+            referenced_table: row.referenced_table,
+            referenced_column: row.referenced_column,
+        });
+    }
+
+    // Group columns by table_name. BTreeMap ensures alphabetical table ordering (GEN-09).
+    let mut table_map: BTreeMap<String, Vec<Column>> = BTreeMap::new();
+    for row in raw_columns {
+        let col = Column {
+            name: row.column_name,
+            data_type: row.data_type,
+            udt_name: row.udt_name,
+            is_nullable: row.is_nullable == "YES",
+            has_default: row.column_default.is_some(),
+            ordinal_position: row.ordinal_position,
+        };
+        table_map.entry(row.table_name).or_default().push(col);
+    }
+
+    // Build tables — BTreeMap iteration is alphabetically ordered
+    let tables = table_map
+        .into_iter()
+        .map(|(name, mut columns)| {
+            columns.sort_by_key(|c| c.ordinal_position);
+            Table {
+                primary_key: pk_map.remove(&name).unwrap_or_default(),
+                foreign_keys: fk_map.remove(&name).unwrap_or_default(),
+                name,
+                columns,
+            }
+        })
+        .collect();
+
+    // Build enums: group by name preserving SQL ORDER BY (typname, enumsortorder).
+    // Use Vec of (name, variants) tuples to preserve insertion order from the sorted query.
+    // HashMap does NOT preserve insertion order — use linear scan instead.
+    let mut enum_acc: Vec<(String, Vec<String>)> = Vec::new();
+    for row in raw_enums {
+        match enum_acc.iter_mut().find(|(n, _)| n == &row.enum_name) {
+            Some((_, variants)) => variants.push(row.variant),
+            None => enum_acc.push((row.enum_name, vec![row.variant])),
+        }
+    }
+    let enums = enum_acc
+        .into_iter()
+        .map(|(name, variants)| PgEnum { name, variants })
+        .collect();
+
+    DatabaseSchema { tables, enums }
 }
 
 #[cfg(test)]
