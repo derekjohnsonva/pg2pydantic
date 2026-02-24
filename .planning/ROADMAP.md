@@ -24,7 +24,7 @@
 |-------|----------------|--------|-----------|
 | 1. Project Foundation | 0/2 | Not started | - |
 | 2. Schema Introspection | 0/3 | Not started | - |
-| 3. Type Mapping | 0/? | Not started | - |
+| 3. Type Mapping | 0/2 | Not started | - |
 | 4. Code Generation | 0/? | Not started | - |
 | 5. File Output | 0/? | Not started | - |
 | 6. Testing | 0/? | Not started | - |
@@ -76,7 +76,11 @@ Plans:
   3. All timestamp variants (with/without timezone, date, time) map to `datetime.datetime`
   4. A PostgreSQL array column (e.g., `integer[]`) maps to `list[int]` with inner type resolved via `pg_type` catalog lookup — not string matching
   5. A `USER-DEFINED` column backed by a PostgreSQL enum resolves to the correct generated enum class name
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 03-01-PLAN.md — Add array element type introspection query and update DatabaseSchema
+- [ ] 03-02-PLAN.md — TDD: Create typemap.rs with pure mapping functions (all 9 TYPE requirements)
 
 ### Phase 4: Code Generation
 **Goal**: Given the in-memory schema representation, the tool emits a syntactically valid, correctly structured Python file containing all model variants and enum classes in deterministic order.
