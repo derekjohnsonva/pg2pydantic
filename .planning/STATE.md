@@ -19,7 +19,7 @@
 | Field | Value |
 |-------|-------|
 | **Current Phase** | 2 — Schema Introspection |
-| **Current Plan** | 2 of 3 (02-01 complete) |
+| **Current Plan** | 3 of 3 (02-02 complete) |
 | **Phase Status** | In Progress |
 | **Overall Progress** | 0/7 phases complete |
 
@@ -34,7 +34,7 @@ Progress: [░░░░░░░] 0/7 phases
 | Phase | Status | Completed |
 |-------|--------|-----------|
 | 1. Project Foundation | In Progress (2/6 plans done) | - |
-| 2. Schema Introspection | In Progress (1/3 plans done) | - |
+| 2. Schema Introspection | In Progress (2/3 plans done) | - |
 | 3. Type Mapping | Not started | - |
 | 4. Code Generation | Not started | - |
 | 5. File Output | Not started | - |
@@ -60,6 +60,8 @@ Progress: [░░░░░░░] 0/7 phases
 | No sqlx dependency in schema.rs | Pure Rust data structures only — clean separation of introspection from representation |
 | `udt_name` stored verbatim in schema types | Phase 3 type mapper handles all transformations; Phase 2 stores raw PG internal names |
 | `pub mod introspect` declared before file exists | Forward declaration in lib.rs intentional; Plan 02 creates introspect.rs to resolve compile error |
+| BTreeMap for table grouping in assemble() | Alphabetical ordering for free at iteration time — no explicit sort needed; aligns with GEN-09 |
+| Vec linear scan for enum accumulation in assemble() | Preserves SQL insertion order without indexmap dependency; SQL ORDER BY delivers rows in correct order |
 
 ---
 
@@ -110,9 +112,10 @@ Progress: [░░░░░░░] 0/7 phases
 | 01-project-foundation | 01 | 1min | 1 | 2 |
 | 01-project-foundation | 02 | 2min | 2 | 3 |
 | 02-schema-introspection | 01 | 1min | 2 | 2 |
+| 02-schema-introspection | 02 | 1min | 2 | 1 |
 
 ---
 
 *State initialized: 2026-02-24*
-*Last updated: 2026-02-24 — completed 02-01 (schema type definitions)*
-*Stopped at: Completed 02-01-PLAN.md*
+*Last updated: 2026-02-24 — completed 02-02 (assembly layer TDD)*
+*Stopped at: Completed 02-02-PLAN.md*
