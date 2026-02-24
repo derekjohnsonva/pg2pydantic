@@ -7,10 +7,10 @@
 
 ### Database Connectivity
 
-- [ ] **CONN-01**: Tool connects to PostgreSQL via `DATABASE_URL` environment variable
-- [ ] **CONN-02**: Tool accepts `--database-url` CLI flag as alternative credential source
-- [ ] **CONN-03**: Tool accepts `--schema` flag to specify target schema (default: `public`)
-- [ ] **CONN-04**: Tool accepts `--output` flag for generated file path
+- [x] **CONN-01**: Tool connects to PostgreSQL via `DATABASE_URL` environment variable
+- [x] **CONN-02**: Tool accepts `--database-url` CLI flag as alternative credential source
+- [x] **CONN-03**: Tool accepts `--schema` flag to specify target schema (default: `public`)
+- [x] **CONN-04**: Tool accepts `--output` flag for generated file path
 
 ### Schema Introspection
 
@@ -101,10 +101,10 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CONN-01 | Phase 1 — Project Foundation | Pending |
-| CONN-02 | Phase 1 — Project Foundation | Pending |
-| CONN-03 | Phase 1 — Project Foundation | Pending |
-| CONN-04 | Phase 1 — Project Foundation | Pending |
+| CONN-01 | Phase 1 — Project Foundation | Complete |
+| CONN-02 | Phase 1 — Project Foundation | Complete |
+| CONN-03 | Phase 1 — Project Foundation | Complete |
+| CONN-04 | Phase 1 — Project Foundation | Complete |
 | SEC-01 | Phase 1 — Project Foundation | Pending |
 | INTR-01 | Phase 2 — Schema Introspection | Pending |
 | INTR-02 | Phase 2 — Schema Introspection | Pending |

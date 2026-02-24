@@ -19,8 +19,8 @@
 | Field | Value |
 |-------|-------|
 | **Current Phase** | 1 — Project Foundation |
-| **Current Plan** | None (not yet started) |
-| **Phase Status** | Not started |
+| **Current Plan** | 2 of 6 (01-01 complete) |
+| **Phase Status** | In Progress |
 | **Overall Progress** | 0/7 phases complete |
 
 ```
@@ -33,7 +33,7 @@ Progress: [░░░░░░░] 0/7 phases
 
 | Phase | Status | Completed |
 |-------|--------|-----------|
-| 1. Project Foundation | Not started | - |
+| 1. Project Foundation | In Progress (1/6 plans done) | - |
 | 2. Schema Introspection | Not started | - |
 | 3. Type Mapping | Not started | - |
 | 4. Code Generation | Not started | - |
@@ -55,6 +55,8 @@ Progress: [░░░░░░░] 0/7 phases
 | Commit `generated.py` to VCS | Enables CI diff-check for schema drift detection |
 | Use `max_connections(1)` for connection pool | This is a short-lived CLI; default pool size (10) is wasteful |
 | Use `tokio::join!` for introspection queries | The 4 catalog queries are logically independent; run concurrently to reduce wall time |
+| sqlx 0.8 uses split feature flags | Use `"runtime-tokio"` + `"tls-native-tls"` separately (NOT the 0.7 combined alias `"runtime-tokio-native-tls"`) |
+| clap `"env"` feature is mandatory | Without it, `#[arg(env = "DATABASE_URL")]` compiles but silently never reads from environment |
 
 ---
 
@@ -98,5 +100,14 @@ Progress: [░░░░░░░] 0/7 phases
 
 ---
 
+## Performance Metrics
+
+| Phase | Plan | Duration | Tasks | Files |
+|-------|------|----------|-------|-------|
+| 01-project-foundation | 01 | 1min | 1 | 2 |
+
+---
+
 *State initialized: 2026-02-24*
-*Last updated: 2026-02-24 after roadmap creation*
+*Last updated: 2026-02-24 — completed 01-01 (Cargo dependencies)*
+*Stopped at: Completed 01-01-PLAN.md*
