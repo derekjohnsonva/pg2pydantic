@@ -1,4 +1,5 @@
 use crate::schema::{Column, DatabaseSchema, ForeignKey, PgEnum, Table};
+use anyhow::{Context, Result};
 use std::collections::BTreeMap;
 
 #[derive(sqlx::FromRow)]
@@ -34,10 +35,125 @@ pub(crate) struct RawEnumRow {
 }
 
 // SQL string constants — filled in Plan 03
-const SQL_COLUMNS: &str = ""; // filled in Plan 03
-const SQL_PRIMARY_KEYS: &str = ""; // filled in Plan 03
-const SQL_FOREIGN_KEYS: &str = ""; // filled in Plan 03
-const SQL_ENUMS: &str = ""; // filled in Plan 03
+const SQL_COLUMNS: &str = "
+SELECT
+    c.table_name,
+    c.column_name,
+    c.data_type,
+    c.udt_name,
+    c.is_nullable,
+    c.column_default,
+    c.ordinal_position
+FROM information_schema.columns c
+JOIN information_schema.tables t
+    ON t.table_schema = c.table_schema
+    AND t.table_name = c.table_name
+WHERE c.table_schema = $1
+    AND t.table_type = 'BASE TABLE'
+ORDER BY c.table_name, c.ordinal_position
+";
+
+const SQL_PRIMARY_KEYS: &str = "
+SELECT
+    kcu.table_name,
+    kcu.column_name,
+    kcu.ordinal_position
+FROM information_schema.table_constraints tc
+JOIN information_schema.key_column_usage kcu
+    ON kcu.constraint_name = tc.constraint_name
+    AND kcu.constraint_schema = tc.constraint_schema
+WHERE tc.table_schema = $1
+    AND tc.constraint_type = 'PRIMARY KEY'
+ORDER BY kcu.table_name, kcu.ordinal_position
+";
+
+const SQL_FOREIGN_KEYS: &str = "
+SELECT
+    kcu.table_name,
+    kcu.column_name,
+    ccu.table_name  AS referenced_table,
+    ccu.column_name AS referenced_column
+FROM information_schema.table_constraints tc
+JOIN information_schema.key_column_usage kcu
+    ON kcu.constraint_name = tc.constraint_name
+    AND kcu.constraint_schema = tc.constraint_schema
+JOIN information_schema.referential_constraints rc
+    ON rc.constraint_name = tc.constraint_name
+    AND rc.constraint_schema = tc.constraint_schema
+JOIN information_schema.key_column_usage ccu
+    ON ccu.constraint_name = rc.unique_constraint_name
+    AND ccu.constraint_schema = rc.unique_constraint_schema
+    AND ccu.ordinal_position = kcu.position_in_unique_constraint
+WHERE tc.table_schema = $1
+    AND tc.constraint_type = 'FOREIGN KEY'
+ORDER BY kcu.table_name, kcu.column_name
+";
+
+const SQL_ENUMS: &str = "
+SELECT
+    t.typname  AS enum_name,
+    e.enumlabel AS variant
+FROM pg_catalog.pg_type t
+JOIN pg_catalog.pg_enum e
+    ON e.enumtypid = t.oid
+JOIN pg_catalog.pg_namespace n
+    ON n.oid = t.typnamespace
+WHERE n.nspname = $1
+    AND t.typtype = 'e'
+ORDER BY t.typname, e.enumsortorder
+";
+
+async fn fetch_columns(pool: &sqlx::PgPool, schema: &str) -> Result<Vec<RawColumn>> {
+    sqlx::query_as::<_, RawColumn>(SQL_COLUMNS)
+        .bind(schema)
+        .fetch_all(pool)
+        .await
+        .with_context(|| "Failed to query columns")
+}
+
+async fn fetch_primary_keys(pool: &sqlx::PgPool, schema: &str) -> Result<Vec<RawPkRow>> {
+    sqlx::query_as::<_, RawPkRow>(SQL_PRIMARY_KEYS)
+        .bind(schema)
+        .fetch_all(pool)
+        .await
+        .with_context(|| "Failed to query primary key constraints")
+}
+
+async fn fetch_foreign_keys(pool: &sqlx::PgPool, schema: &str) -> Result<Vec<RawFkRow>> {
+    sqlx::query_as::<_, RawFkRow>(SQL_FOREIGN_KEYS)
+        .bind(schema)
+        .fetch_all(pool)
+        .await
+        .with_context(|| "Failed to query foreign key constraints")
+}
+
+async fn fetch_enums(pool: &sqlx::PgPool, schema: &str) -> Result<Vec<RawEnumRow>> {
+    sqlx::query_as::<_, RawEnumRow>(SQL_ENUMS)
+        .bind(schema)
+        .fetch_all(pool)
+        .await
+        .with_context(|| "Failed to query enum types")
+}
+
+/// Introspect all tables, columns, primary keys, foreign keys, and enum types
+/// from the given PostgreSQL schema using 4 concurrent catalog queries.
+///
+/// SEC-01: All `.with_context()` strings are static literals — never interpolate
+/// the schema name or any credential into error messages.
+pub async fn introspect(pool: &sqlx::PgPool, schema: &str) -> Result<DatabaseSchema> {
+    let (raw_columns, raw_pks, raw_fks, raw_enums) = tokio::join!(
+        fetch_columns(pool, schema),
+        fetch_primary_keys(pool, schema),
+        fetch_foreign_keys(pool, schema),
+        fetch_enums(pool, schema),
+    );
+    // SEC-01: static context strings only — never interpolate schema or pool URL
+    let raw_columns = raw_columns.with_context(|| "Failed to introspect columns")?;
+    let raw_pks = raw_pks.with_context(|| "Failed to introspect primary keys")?;
+    let raw_fks = raw_fks.with_context(|| "Failed to introspect foreign keys")?;
+    let raw_enums = raw_enums.with_context(|| "Failed to introspect enum types")?;
+    Ok(assemble(raw_columns, raw_pks, raw_fks, raw_enums))
+}
 
 /// Assemble raw query rows into a clean `DatabaseSchema`.
 ///
