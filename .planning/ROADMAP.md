@@ -22,7 +22,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Project Foundation | 0/? | Not started | - |
+| 1. Project Foundation | 0/2 | Not started | - |
 | 2. Schema Introspection | 0/? | Not started | - |
 | 3. Type Mapping | 0/? | Not started | - |
 | 4. Code Generation | 0/? | Not started | - |
@@ -44,7 +44,11 @@
   3. Running with `--database-url` as a CLI flag connects successfully; the value is not echoed in logs or `--help` output
   4. Running without any database credential exits with a clear, credential-safe error message (not a panic)
   5. `cargo build` succeeds with all dependencies declared; `Cargo.lock` is committed
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Declare Cargo dependencies and verify clean build
+- [ ] 01-02-PLAN.md — Create lib.rs, cli.rs, and wire main.rs with connection + security
 
 ### Phase 2: Schema Introspection
 **Goal**: The tool can query a live PostgreSQL database and produce a complete, structured in-memory representation of its tables, columns, constraints, and enum types.
