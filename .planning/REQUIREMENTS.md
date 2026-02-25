@@ -57,7 +57,7 @@
 
 ### CI Integration
 
-- [ ] **CI-01**: GitHub Actions workflow runs `pg2pydantic` against the real database then asserts `git diff --exit-code` to detect schema drift
+- [ ] ~~**CI-01**: GitHub Actions workflow runs `pg2pydantic` against the real database then asserts `git diff --exit-code` to detect schema drift~~ — **Deferred:** CI is the consumer's responsibility. README will document setup.
 
 ### Security
 
@@ -134,13 +134,12 @@
 | TEST-01 | Phase 6 — Testing | Complete |
 | TEST-02 | Phase 6 — Testing | Complete |
 | TEST-03 | Phase 6 — Testing | Complete |
-| CI-01 | Phase 7 — CI Integration | Pending |
+| CI-01 | ~~Phase 7 — CI Integration~~ | Deferred |
 
 **Coverage:**
-- v1 requirements: 34 total
-- Mapped to phases: 34
-- Unmapped: 0 ✓
+- v1 requirements: 33 complete, 1 deferred (CI-01)
+- All implementation requirements satisfied ✓
 
 ---
 *Requirements defined: 2026-02-24*
-*Last updated: 2026-02-24 after roadmap creation — phase names added to traceability table*
+*Last updated: 2026-02-25 — Phase 7 dropped, CI-01 deferred (consumer responsibility)*

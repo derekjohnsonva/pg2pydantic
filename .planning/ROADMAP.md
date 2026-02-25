@@ -14,7 +14,7 @@
 - [ ] **Phase 4: Code Generation** - Deterministic Python file output with all four model variants and enum classes
 - [x] **Phase 5: File Output** - Atomic, idempotent file writing with directory creation (completed 2026-02-25)
 - [x] **Phase 6: Testing** - Unit and snapshot test coverage for type mapping, normalization, and generated output (completed 2026-02-25)
-- [ ] **Phase 7: CI Integration** - GitHub Actions workflow enforcing schema drift detection
+- ~~**Phase 7: CI Integration**~~ — Dropped: CI drift detection is the consumer's responsibility, not this tool's repo. README will document how to set it up.
 
 ---
 
@@ -28,7 +28,7 @@
 | 4. Code Generation | 0/2 | Not started | - |
 | 5. File Output | 1/1 | Complete    | 2026-02-25 |
 | 6. Testing | 0/? | Complete    | 2026-02-25 |
-| 7. CI Integration | 0/? | Not started | - |
+| 7. CI Integration | — | Dropped | — |
 
 ---
 
@@ -124,15 +124,9 @@ Plans:
 Plans:
 - [ ] 06-01-PLAN.md — Add insta snapshot tests with rich fixture schema exercising all type cases (TEST-01/02 already covered by existing tests)
 
-### Phase 7: CI Integration
-**Goal**: Every push to the repository automatically validates that the committed `generated.py` matches what the tool would produce today — making schema drift impossible to miss.
-**Depends on**: Phase 6 (tests pass before CI is wired)
-**Requirements**: CI-01
-**Success Criteria** (what must be TRUE):
-  1. A GitHub Actions workflow exists that runs `pg2pydantic` against the real database and then asserts `git diff --exit-code` — the job fails if the committed `generated.py` is stale
-  2. The CI workflow connects via `DATABASE_URL` set as a GitHub Actions secret — the value is never printed in workflow logs
-  3. A deliberate schema change (add a column) causes the CI job to fail until `generated.py` is regenerated and committed
-**Plans**: TBD
+### ~~Phase 7: CI Integration~~ — DROPPED
+**Reason:** CI drift detection belongs in the consumer's repo, not this tool's repo. The README will document how users can set up a GitHub Actions workflow with `pg2pydantic` + `git diff --exit-code`.
+**CI-01:** Moved to deferred (v2 docs)
 
 ---
 
@@ -173,9 +167,9 @@ Plans:
 | TEST-01 | Phase 6 |
 | TEST-02 | Phase 6 |
 | TEST-03 | Phase 6 |
-| CI-01 | Phase 7 |
+| CI-01 | ~~Phase 7~~ Deferred |
 
-**Coverage: 34/34 v1 requirements mapped ✓**
+**Coverage: 33/33 v1 requirements complete ✓** (CI-01 deferred — consumer responsibility)
 
 ---
 

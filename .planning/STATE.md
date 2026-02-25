@@ -10,7 +10,7 @@
 
 **What this is:** A Rust CLI tool that introspects a Supabase/PostgreSQL database schema and generates deterministic, production-grade Pydantic v2 models. Emits a single `generated.py` with typed `Base`, `Create`, `Update`, and `Read` model variants for every table, plus `str, Enum` classes for every PostgreSQL enum type.
 
-**Current Focus:** Phase 6 — Testing (Complete)
+**Current Focus:** v1 Milestone Complete
 
 ---
 
@@ -18,13 +18,13 @@
 
 | Field | Value |
 |-------|-------|
-| **Current Phase** | 6 — Testing |
-| **Current Plan** | 1 of 1 (06-01 complete) |
-| **Phase Status** | Complete |
-| **Overall Progress** | 5/7 phases complete (Phase 6: 1/1 plans done) |
+| **Current Phase** | All phases complete |
+| **Current Plan** | — |
+| **Phase Status** | v1 Milestone Complete |
+| **Overall Progress** | 6/6 phases complete (Phase 7 dropped) |
 
 ```
-Progress: [█████░░] 5/7 phases (Phase 6: 1/1 plans done)
+Progress: [██████] 6/6 phases — v1 COMPLETE
 ```
 
 ---
@@ -39,7 +39,7 @@ Progress: [█████░░] 5/7 phases (Phase 6: 1/1 plans done)
 | 4. Code Generation | Complete (2/2 plans done) | 2026-02-25 |
 | 5. File Output | Complete (1/1 plans done) | 2026-02-25 |
 | 6. Testing | Complete (1/1 plans done) | 2026-02-25 |
-| 7. CI Integration | Not started | - |
+| 7. CI Integration | Dropped (consumer responsibility) | — |
 
 ---
 
@@ -72,6 +72,7 @@ Progress: [█████░░] 5/7 phases (Phase 6: 1/1 plans done)
 | Table names PascalCase without singularization | `to_pascal_case("orders")` → `"Orders"` not `"Order"`; naive singularization is error-prone |
 | `known_enums` HashSet computed once in `generate()` | Eliminates redundant allocation per table per variant; passed to collect_imports and write_model |
 | `pub mod output` in Task 1 not Task 2 | Rust module system requires declaration in lib.rs for `cargo test --lib` to discover module tests |
+| Phase 7 dropped — CI is consumer's responsibility | This tool generates models for other repos; CI drift detection belongs in those repos, not here. README will document setup. |
 
 ---
 
@@ -107,13 +108,14 @@ Progress: [█████░░] 5/7 phases (Phase 6: 1/1 plans done)
 
 - [x] Decide on fixture schema design for snapshot tests (Phase 6) — single rich fixture with 2 tables + 1 enum covering all 9 type cases ✓
 - [ ] Confirm whether `generated.py` path convention is `app/models/generated.py` or configurable default
-- [ ] Verify GitHub Actions secret name convention for `DATABASE_URL` (Phase 7)
+- [x] ~~Verify GitHub Actions secret name convention for `DATABASE_URL` (Phase 7)~~ — Phase 7 dropped
+- [ ] Add README section documenting how consumers can set up CI with pg2pydantic
 
 ---
 
 ## Blockers
 
-*None — Phase 1 can begin immediately.*
+*None — v1 milestone complete.*
 
 ---
 
@@ -136,5 +138,5 @@ Progress: [█████░░] 5/7 phases (Phase 6: 1/1 plans done)
 ---
 
 *State initialized: 2026-02-24*
-*Last updated: 2026-02-25 — completed 06-01-PLAN.md*
-*Stopped at: Completed 06-01-PLAN.md — insta snapshot test with rich fixture, Phase 6 complete, ready for Phase 7 (CI Integration)*
+*Last updated: 2026-02-25 — v1 milestone complete (Phase 7 dropped)*
+*Stopped at: v1 milestone complete — all 6 phases done, 88 tests passing, tool is production-ready*
