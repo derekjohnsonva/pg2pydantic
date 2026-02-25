@@ -45,9 +45,9 @@
 
 ### File Output
 
-- [ ] **FILE-01**: Writes output atomically (temp file → rename) using the `tempfile` crate for cross-platform safety
-- [ ] **FILE-02**: Compares generated content to existing output file; skips write if content is identical
-- [ ] **FILE-03**: Creates output directory if it does not already exist
+- [x] **FILE-01**: Writes output atomically (temp file → rename) using the `tempfile` crate for cross-platform safety
+- [x] **FILE-02**: Compares generated content to existing output file; skips write if content is identical
+- [x] **FILE-03**: Creates output directory if it does not already exist
 
 ### Testing
 
@@ -128,9 +128,9 @@
 | GEN-07 | Phase 4 — Code Generation | Complete |
 | GEN-08 | Phase 4 — Code Generation | Complete |
 | GEN-09 | Phase 4 — Code Generation | Complete |
-| FILE-01 | Phase 5 — File Output | Pending |
-| FILE-02 | Phase 5 — File Output | Pending |
-| FILE-03 | Phase 5 — File Output | Pending |
+| FILE-01 | Phase 5 — File Output | Complete |
+| FILE-02 | Phase 5 — File Output | Complete |
+| FILE-03 | Phase 5 — File Output | Complete |
 | TEST-01 | Phase 6 — Testing | Pending |
 | TEST-02 | Phase 6 — Testing | Pending |
 | TEST-03 | Phase 6 — Testing | Pending |

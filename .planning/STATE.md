@@ -10,7 +10,7 @@
 
 **What this is:** A Rust CLI tool that introspects a Supabase/PostgreSQL database schema and generates deterministic, production-grade Pydantic v2 models. Emits a single `generated.py` with typed `Base`, `Create`, `Update`, and `Read` model variants for every table, plus `str, Enum` classes for every PostgreSQL enum type.
 
-**Current Focus:** Phase 4 — Code Generation (Complete)
+**Current Focus:** Phase 5 — File Output (Complete)
 
 ---
 
@@ -18,13 +18,13 @@
 
 | Field | Value |
 |-------|-------|
-| **Current Phase** | 4 — Code Generation |
-| **Current Plan** | 2 of 2 (04-02 complete) |
+| **Current Phase** | 5 — File Output |
+| **Current Plan** | 1 of 1 (05-01 complete) |
 | **Phase Status** | Complete |
-| **Overall Progress** | 3/7 phases complete (Phase 4: 2/2 plans done) |
+| **Overall Progress** | 4/7 phases complete (Phase 5: 1/1 plans done) |
 
 ```
-Progress: [███░░░░] 3/7 phases (Phase 4: 2/2 plans done)
+Progress: [████░░░] 4/7 phases (Phase 5: 1/1 plans done)
 ```
 
 ---
@@ -37,7 +37,7 @@ Progress: [███░░░░] 3/7 phases (Phase 4: 2/2 plans done)
 | 2. Schema Introspection | Complete (3/3 plans done) | 2026-02-24 |
 | 3. Type Mapping | Complete (2/2 plans done) | 2026-02-25 |
 | 4. Code Generation | Complete (2/2 plans done) | 2026-02-25 |
-| 5. File Output | Not started | - |
+| 5. File Output | Complete (1/1 plans done) | 2026-02-25 |
 | 6. Testing | Not started | - |
 | 7. CI Integration | Not started | - |
 
@@ -71,6 +71,7 @@ Progress: [███░░░░] 3/7 phases (Phase 4: 2/2 plans done)
 | `write_enums` is private fn | Will be called by public `generate()` entry point in a later plan |
 | Table names PascalCase without singularization | `to_pascal_case("orders")` → `"Orders"` not `"Order"`; naive singularization is error-prone |
 | `known_enums` HashSet computed once in `generate()` | Eliminates redundant allocation per table per variant; passed to collect_imports and write_model |
+| `pub mod output` in Task 1 not Task 2 | Rust module system requires declaration in lib.rs for `cargo test --lib` to discover module tests |
 
 ---
 
@@ -81,6 +82,8 @@ Progress: [███░░░░] 3/7 phases (Phase 4: 2/2 plans done)
 - CLI layer: `src/cli.rs` (clap 4 derive macros)
 - Schema layer: `src/schema.rs` (structs: `DatabaseSchema`, `Table`, `Column`, `ForeignKey`, `PgEnum`) + `src/introspect/` module
 - Codegen layer: `src/codegen.rs` (enum generation + model generation, wired in lib.rs)
+- Output layer: `src/output.rs` (atomic idempotent file writer using tempfile)
+- Full pipeline in `lib.rs::run()`: CLI args → connect → introspect → generate → write_output
 - Internal schema representation is the contract between introspection and generation layers
 
 ### Security Requirements (Non-Negotiable)
@@ -127,9 +130,10 @@ Progress: [███░░░░] 3/7 phases (Phase 4: 2/2 plans done)
 | 03-type-mapping | 02 | 2min | 2 | 1 |
 | 04-code-generation | 01 | 2min | 2 | 2 |
 | 04-code-generation | 02 | 5min | 3 | 1 |
+| 05-file-output | 01 | 2min | 2 | 4 |
 
 ---
 
 *State initialized: 2026-02-24*
-*Last updated: 2026-02-25 — completed 04-02-PLAN.md*
-*Stopped at: Completed 04-02-PLAN.md — Full generate() function done, Phase 4 complete, ready for Phase 5 (File Output)*
+*Last updated: 2026-02-25 — completed 05-01-PLAN.md*
+*Stopped at: Completed 05-01-PLAN.md — Atomic file writer + full CLI pipeline wired, Phase 5 complete, ready for Phase 6 (Testing)*
