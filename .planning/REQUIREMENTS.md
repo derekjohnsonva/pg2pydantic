@@ -51,9 +51,9 @@
 
 ### Testing
 
-- [ ] **TEST-01**: Unit tests cover all PostgreSQL → Python type mapping cases
-- [ ] **TEST-02**: Unit tests cover enum value normalization edge cases (spaces, hyphens, leading digits, Unicode)
-- [ ] **TEST-03**: Snapshot tests using `insta` crate verify generated model output for known fixture schemas
+- [x] **TEST-01**: Unit tests cover all PostgreSQL → Python type mapping cases
+- [x] **TEST-02**: Unit tests cover enum value normalization edge cases (spaces, hyphens, leading digits, Unicode)
+- [x] **TEST-03**: Snapshot tests using `insta` crate verify generated model output for known fixture schemas
 
 ### CI Integration
 
@@ -131,9 +131,9 @@
 | FILE-01 | Phase 5 — File Output | Complete |
 | FILE-02 | Phase 5 — File Output | Complete |
 | FILE-03 | Phase 5 — File Output | Complete |
-| TEST-01 | Phase 6 — Testing | Pending |
-| TEST-02 | Phase 6 — Testing | Pending |
-| TEST-03 | Phase 6 — Testing | Pending |
+| TEST-01 | Phase 6 — Testing | Complete |
+| TEST-02 | Phase 6 — Testing | Complete |
+| TEST-03 | Phase 6 — Testing | Complete |
 | CI-01 | Phase 7 — CI Integration | Pending |
 
 **Coverage:**

@@ -10,7 +10,7 @@
 
 **What this is:** A Rust CLI tool that introspects a Supabase/PostgreSQL database schema and generates deterministic, production-grade Pydantic v2 models. Emits a single `generated.py` with typed `Base`, `Create`, `Update`, and `Read` model variants for every table, plus `str, Enum` classes for every PostgreSQL enum type.
 
-**Current Focus:** Phase 5 — File Output (Complete)
+**Current Focus:** Phase 6 — Testing (Complete)
 
 ---
 
@@ -18,13 +18,13 @@
 
 | Field | Value |
 |-------|-------|
-| **Current Phase** | 5 — File Output |
-| **Current Plan** | 1 of 1 (05-01 complete) |
+| **Current Phase** | 6 — Testing |
+| **Current Plan** | 1 of 1 (06-01 complete) |
 | **Phase Status** | Complete |
-| **Overall Progress** | 4/7 phases complete (Phase 5: 1/1 plans done) |
+| **Overall Progress** | 5/7 phases complete (Phase 6: 1/1 plans done) |
 
 ```
-Progress: [████░░░] 4/7 phases (Phase 5: 1/1 plans done)
+Progress: [█████░░] 5/7 phases (Phase 6: 1/1 plans done)
 ```
 
 ---
@@ -38,7 +38,7 @@ Progress: [████░░░] 4/7 phases (Phase 5: 1/1 plans done)
 | 3. Type Mapping | Complete (2/2 plans done) | 2026-02-25 |
 | 4. Code Generation | Complete (2/2 plans done) | 2026-02-25 |
 | 5. File Output | Complete (1/1 plans done) | 2026-02-25 |
-| 6. Testing | Not started | - |
+| 6. Testing | Complete (1/1 plans done) | 2026-02-25 |
 | 7. CI Integration | Not started | - |
 
 ---
@@ -105,7 +105,7 @@ Progress: [████░░░] 4/7 phases (Phase 5: 1/1 plans done)
 
 ## Todos / Open Questions
 
-- [ ] Decide on fixture schema design for snapshot tests (Phase 6) — needs enough variety to exercise all type cases
+- [x] Decide on fixture schema design for snapshot tests (Phase 6) — single rich fixture with 2 tables + 1 enum covering all 9 type cases ✓
 - [ ] Confirm whether `generated.py` path convention is `app/models/generated.py` or configurable default
 - [ ] Verify GitHub Actions secret name convention for `DATABASE_URL` (Phase 7)
 
@@ -131,9 +131,10 @@ Progress: [████░░░] 4/7 phases (Phase 5: 1/1 plans done)
 | 04-code-generation | 01 | 2min | 2 | 2 |
 | 04-code-generation | 02 | 5min | 3 | 1 |
 | 05-file-output | 01 | 2min | 2 | 4 |
+| 06-testing | 01 | 2min | 1 | 2 |
 
 ---
 
 *State initialized: 2026-02-24*
-*Last updated: 2026-02-25 — completed 05-01-PLAN.md*
-*Stopped at: Completed 05-01-PLAN.md — Atomic file writer + full CLI pipeline wired, Phase 5 complete, ready for Phase 6 (Testing)*
+*Last updated: 2026-02-25 — completed 06-01-PLAN.md*
+*Stopped at: Completed 06-01-PLAN.md — insta snapshot test with rich fixture, Phase 6 complete, ready for Phase 7 (CI Integration)*
