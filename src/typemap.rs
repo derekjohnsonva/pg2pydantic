@@ -68,8 +68,8 @@ fn map_scalar_type(udt_name: &str, known_enums: &HashSet<String>) -> MappedType 
 
         // TYPE-06: JSON
         "json" | "jsonb" => MappedType {
-            python_type: "dict".into(),
-            import: None,
+            python_type: "dict[str, Any]".into(),
+            import: Some("typing".into()),
         },
 
         // TYPE-07: Date/time variants
@@ -344,8 +344,8 @@ mod tests {
         assert_eq!(
             result,
             MappedType {
-                python_type: "dict".into(),
-                import: None
+                python_type: "dict[str, Any]".into(),
+                import: Some("typing".into()),
             }
         );
     }
@@ -356,8 +356,8 @@ mod tests {
         assert_eq!(
             result,
             MappedType {
-                python_type: "dict".into(),
-                import: None
+                python_type: "dict[str, Any]".into(),
+                import: Some("typing".into()),
             }
         );
     }

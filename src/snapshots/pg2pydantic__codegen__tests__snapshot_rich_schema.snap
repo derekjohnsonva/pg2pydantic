@@ -7,6 +7,7 @@ expression: output
 import datetime
 import uuid
 from enum import Enum
+from typing import Any
 
 from pydantic import BaseModel
 
@@ -47,7 +48,7 @@ class ProductsBase(BaseModel):
     price: float
     description: str | None = None
     is_active: bool
-    metadata: dict | None = None
+    metadata: dict[str, Any] | None = None
     tags: list[str] | None = None
     category_id: int
     status: ProductStatus
@@ -59,7 +60,7 @@ class ProductsCreate(BaseModel):
     name: str
     price: float
     description: str | None = None
-    metadata: dict | None = None
+    metadata: dict[str, Any] | None = None
     tags: list[str] | None = None
     category_id: int
     status: ProductStatus
@@ -72,7 +73,7 @@ class ProductsUpdate(BaseModel):
     price: float | None = None
     description: str | None = None
     is_active: bool | None = None
-    metadata: dict | None = None
+    metadata: dict[str, Any] | None = None
     tags: list[str] | None = None
     category_id: int | None = None
     status: ProductStatus | None = None
@@ -86,7 +87,7 @@ class ProductsRead(BaseModel):
     price: float
     description: str | None = None
     is_active: bool
-    metadata: dict | None = None
+    metadata: dict[str, Any] | None = None
     tags: list[str] | None = None
     category_id: int
     status: ProductStatus

@@ -92,7 +92,10 @@ fn collect_imports(
                 known_enums,
             );
             if let Some(module) = mapped.import {
-                imports.insert(format!("import {}", module));
+                match module.as_str() {
+                    "typing" => imports.insert("from typing import Any".into()),
+                    _ => imports.insert(format!("import {}", module)),
+                };
             }
         }
     }

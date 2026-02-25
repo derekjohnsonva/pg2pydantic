@@ -25,6 +25,7 @@ Given a database with a `products` table and a `product_status` enum:
 import datetime
 import uuid
 from enum import Enum
+from typing import Any
 
 from pydantic import BaseModel
 
@@ -42,7 +43,7 @@ class ProductsBase(BaseModel):
     price: float
     description: str | None = None
     is_active: bool
-    metadata: dict | None = None
+    metadata: dict[str, Any] | None = None
     tags: list[str] | None = None
     category_id: int
     status: ProductStatus
@@ -53,7 +54,7 @@ class ProductsCreate(BaseModel):
     name: str
     price: float
     description: str | None = None
-    metadata: dict | None = None
+    metadata: dict[str, Any] | None = None
     tags: list[str] | None = None
     category_id: int
     status: ProductStatus
@@ -65,7 +66,7 @@ class ProductsUpdate(BaseModel):
     price: float | None = None
     description: str | None = None
     is_active: bool | None = None
-    metadata: dict | None = None
+    metadata: dict[str, Any] | None = None
     tags: list[str] | None = None
     category_id: int | None = None
     status: ProductStatus | None = None
@@ -78,7 +79,7 @@ class ProductsRead(BaseModel):
     price: float
     description: str | None = None
     is_active: bool
-    metadata: dict | None = None
+    metadata: dict[str, Any] | None = None
     tags: list[str] | None = None
     category_id: int
     status: ProductStatus
@@ -161,7 +162,7 @@ The output file is written atomically (temp file → rename) so a crash mid-writ
 | `numeric`, `double precision`, `real` | `float` | — |
 | `boolean` | `bool` | — |
 | `text`, `varchar`, `char` | `str` | — |
-| `json`, `jsonb` | `dict` | — |
+| `json`, `jsonb` | `dict[str, Any]` | `from typing import Any` |
 | `timestamp`, `timestamptz` | `datetime.datetime` | `import datetime` |
 | `date` | `datetime.date` | `import datetime` |
 | `time`, `timetz` | `datetime.time` | `import datetime` |
