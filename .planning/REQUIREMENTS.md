@@ -37,8 +37,8 @@
 - [ ] **GEN-02**: Generates `{Table}Create` model excluding primary key columns and columns with defaults
 - [ ] **GEN-03**: Generates `{Table}Update` model with all fields wrapped as `Optional[T] = None`
 - [ ] **GEN-04**: Generates `{Table}Read` model including all fields (including PK)
-- [ ] **GEN-05**: Generates `class {EnumName}(str, Enum)` for each PostgreSQL enum type
-- [ ] **GEN-06**: Enum variant names are normalized to valid Python identifiers (spaces → `_`, hyphens → `_`, leading digits prefixed with `_`, non-alphanumeric stripped)
+- [x] **GEN-05**: Generates `class {EnumName}(str, Enum)` for each PostgreSQL enum type
+- [x] **GEN-06**: Enum variant names are normalized to valid Python identifiers (spaces → `_`, hyphens → `_`, leading digits prefixed with `_`, non-alphanumeric stripped)
 - [ ] **GEN-07**: Output file begins with `## AUTO-GENERATED FILE. DO NOT EDIT.` header comment
 - [ ] **GEN-08**: Output includes correct and minimal Python imports (uuid, datetime, Enum, BaseModel, Optional, etc.) — sorted
 - [ ] **GEN-09**: Tables sorted alphabetically; columns sorted by ordinal position within each table
@@ -123,8 +123,8 @@
 | GEN-02 | Phase 4 — Code Generation | Pending |
 | GEN-03 | Phase 4 — Code Generation | Pending |
 | GEN-04 | Phase 4 — Code Generation | Pending |
-| GEN-05 | Phase 4 — Code Generation | Pending |
-| GEN-06 | Phase 4 — Code Generation | Pending |
+| GEN-05 | Phase 4 — Code Generation | Complete |
+| GEN-06 | Phase 4 — Code Generation | Complete |
 | GEN-07 | Phase 4 — Code Generation | Pending |
 | GEN-08 | Phase 4 — Code Generation | Pending |
 | GEN-09 | Phase 4 — Code Generation | Pending |
