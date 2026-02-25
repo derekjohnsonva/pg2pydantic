@@ -1,6 +1,7 @@
 use crate::schema::{Column, DatabaseSchema, ForeignKey, PgEnum, Table};
 use anyhow::{Context, Result};
 use std::collections::BTreeMap;
+use std::collections::HashMap;
 
 #[derive(sqlx::FromRow)]
 pub(crate) struct RawColumn {
@@ -17,6 +18,7 @@ pub(crate) struct RawColumn {
 pub(crate) struct RawPkRow {
     pub table_name: String,
     pub column_name: String,
+    #[allow(dead_code)]
     pub ordinal_position: i32,
 }
 
@@ -32,6 +34,12 @@ pub(crate) struct RawFkRow {
 pub(crate) struct RawEnumRow {
     pub enum_name: String,
     pub variant: String,
+}
+
+#[derive(sqlx::FromRow)]
+pub(crate) struct RawArrayTypeRow {
+    pub array_type_name: String,
+    pub element_type_name: String,
 }
 
 // SQL string constants — filled in Plan 03
@@ -103,6 +111,17 @@ WHERE n.nspname = $1
 ORDER BY t.typname, e.enumsortorder
 ";
 
+const SQL_ARRAY_TYPES: &str = "
+SELECT
+    arr.typname   AS array_type_name,
+    elem.typname  AS element_type_name
+FROM pg_catalog.pg_type arr
+JOIN pg_catalog.pg_type elem
+    ON arr.typelem = elem.oid
+WHERE arr.typcategory = 'A'
+    AND arr.typelem != 0
+";
+
 async fn fetch_columns(pool: &sqlx::PgPool, schema: &str) -> Result<Vec<RawColumn>> {
     sqlx::query_as::<_, RawColumn>(SQL_COLUMNS)
         .bind(schema)
@@ -135,24 +154,45 @@ async fn fetch_enums(pool: &sqlx::PgPool, schema: &str) -> Result<Vec<RawEnumRow
         .with_context(|| "Failed to query enum types")
 }
 
-/// Introspect all tables, columns, primary keys, foreign keys, and enum types
-/// from the given PostgreSQL schema using 4 concurrent catalog queries.
+async fn fetch_array_types(pool: &sqlx::PgPool) -> Result<Vec<RawArrayTypeRow>> {
+    sqlx::query_as::<_, RawArrayTypeRow>(SQL_ARRAY_TYPES)
+        .fetch_all(pool)
+        .await
+        .with_context(|| "Failed to query array element types")
+}
+
+/// Introspect all tables, columns, primary keys, foreign keys, enum types,
+/// and array element type mappings from the given PostgreSQL schema using
+/// 5 concurrent catalog queries.
 ///
 /// SEC-01: All `.with_context()` strings are static literals — never interpolate
 /// the schema name or any credential into error messages.
 pub async fn introspect(pool: &sqlx::PgPool, schema: &str) -> Result<DatabaseSchema> {
-    let (raw_columns, raw_pks, raw_fks, raw_enums) = tokio::join!(
+    let (raw_columns, raw_pks, raw_fks, raw_enums, raw_array_types) = tokio::join!(
         fetch_columns(pool, schema),
         fetch_primary_keys(pool, schema),
         fetch_foreign_keys(pool, schema),
         fetch_enums(pool, schema),
+        fetch_array_types(pool),
     );
     // SEC-01: static context strings only — never interpolate schema or pool URL
     let raw_columns = raw_columns.with_context(|| "Failed to introspect columns")?;
     let raw_pks = raw_pks.with_context(|| "Failed to introspect primary keys")?;
     let raw_fks = raw_fks.with_context(|| "Failed to introspect foreign keys")?;
     let raw_enums = raw_enums.with_context(|| "Failed to introspect enum types")?;
-    Ok(assemble(raw_columns, raw_pks, raw_fks, raw_enums))
+    let raw_array_types =
+        raw_array_types.with_context(|| "Failed to introspect array element types")?;
+    let array_element_types: HashMap<String, String> = raw_array_types
+        .into_iter()
+        .map(|row| (row.array_type_name, row.element_type_name))
+        .collect();
+    Ok(assemble(
+        raw_columns,
+        raw_pks,
+        raw_fks,
+        raw_enums,
+        array_element_types,
+    ))
 }
 
 /// Assemble raw query rows into a clean `DatabaseSchema`.
@@ -166,6 +206,7 @@ pub(crate) fn assemble(
     raw_pks: Vec<RawPkRow>,
     raw_fks: Vec<RawFkRow>,
     raw_enums: Vec<RawEnumRow>,
+    array_element_types: HashMap<String, String>,
 ) -> DatabaseSchema {
     // Build PK lookup: table_name → Vec<column_name> (rows already ordered by ordinal_position from SQL)
     let mut pk_map: BTreeMap<String, Vec<String>> = BTreeMap::new();
@@ -229,7 +270,11 @@ pub(crate) fn assemble(
         .map(|(name, variants)| PgEnum { name, variants })
         .collect();
 
-    DatabaseSchema { tables, enums }
+    DatabaseSchema {
+        tables,
+        enums,
+        array_element_types,
+    }
 }
 
 #[cfg(test)]
@@ -286,7 +331,7 @@ mod tests {
     #[test]
     fn test_column_nullable_yes() {
         let columns = vec![make_column("users", "email", "YES", None, 1)];
-        let schema = assemble(columns, vec![], vec![], vec![]);
+        let schema = assemble(columns, vec![], vec![], vec![], HashMap::new());
         let col = &schema.tables[0].columns[0];
         assert!(col.is_nullable, "is_nullable 'YES' should map to true");
     }
@@ -294,7 +339,7 @@ mod tests {
     #[test]
     fn test_column_nullable_no() {
         let columns = vec![make_column("users", "id", "NO", None, 1)];
-        let schema = assemble(columns, vec![], vec![], vec![]);
+        let schema = assemble(columns, vec![], vec![], vec![], HashMap::new());
         let col = &schema.tables[0].columns[0];
         assert!(!col.is_nullable, "is_nullable 'NO' should map to false");
     }
@@ -303,7 +348,7 @@ mod tests {
     fn test_column_has_default() {
         let with_default = make_column("users", "created_at", "NO", Some("now()"), 1);
         let no_default = make_column("users", "name", "NO", None, 2);
-        let schema = assemble(vec![with_default, no_default], vec![], vec![], vec![]);
+        let schema = assemble(vec![with_default, no_default], vec![], vec![], vec![], HashMap::new());
         let cols = &schema.tables[0].columns;
         // ordinal_position=1 is created_at, ordinal_position=2 is name
         let created_at = cols.iter().find(|c| c.name == "created_at").unwrap();
@@ -328,7 +373,7 @@ mod tests {
             make_pk("orders", "order_id", 1),
             make_pk("orders", "item_id", 2),
         ];
-        let schema = assemble(columns, pks, vec![], vec![]);
+        let schema = assemble(columns, pks, vec![], vec![], HashMap::new());
         let table = &schema.tables[0];
         assert_eq!(
             table.primary_key,
@@ -340,7 +385,7 @@ mod tests {
     #[test]
     fn test_table_no_pk() {
         let columns = vec![make_column("logs", "message", "YES", None, 1)];
-        let schema = assemble(columns, vec![], vec![], vec![]);
+        let schema = assemble(columns, vec![], vec![], vec![], HashMap::new());
         let table = &schema.tables[0];
         assert!(
             table.primary_key.is_empty(),
@@ -356,7 +401,7 @@ mod tests {
             make_enum("status", "active"),
             make_enum("status", "archived"),
         ];
-        let schema = assemble(vec![], vec![], vec![], enums);
+        let schema = assemble(vec![], vec![], vec![], enums, HashMap::new());
         let pg_enum = &schema.enums[0];
         assert_eq!(pg_enum.name, "status");
         assert_eq!(
@@ -377,7 +422,7 @@ mod tests {
             make_column("alpha", "id", "NO", None, 1),
             make_column("middle", "id", "NO", None, 1),
         ];
-        let schema = assemble(columns, vec![], vec![], vec![]);
+        let schema = assemble(columns, vec![], vec![], vec![], HashMap::new());
         let names: Vec<&str> = schema.tables.iter().map(|t| t.name.as_str()).collect();
         assert_eq!(
             names,
@@ -393,7 +438,7 @@ mod tests {
             make_column("posts", "user_id", "NO", None, 2),
         ];
         let fks = vec![make_fk("posts", "user_id", "users", "id")];
-        let schema = assemble(columns, vec![], fks, vec![]);
+        let schema = assemble(columns, vec![], fks, vec![], HashMap::new());
         let table = &schema.tables[0];
         assert_eq!(table.foreign_keys.len(), 1);
         let fk = &table.foreign_keys[0];

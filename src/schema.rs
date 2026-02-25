@@ -4,10 +4,14 @@
 //! and all downstream consumers (type mapper, code generator). They have no
 //! sqlx dependency — pure Rust data structures.
 
+use std::collections::HashMap;
+
 #[derive(Debug, Clone)]
 pub struct DatabaseSchema {
     pub tables: Vec<Table>,
     pub enums: Vec<PgEnum>,
+    /// Mapping of array udt_name (e.g. "_int4") to element type name (e.g. "int4") — from pg_type catalog
+    pub array_element_types: HashMap<String, String>,
 }
 
 #[derive(Debug, Clone)]
