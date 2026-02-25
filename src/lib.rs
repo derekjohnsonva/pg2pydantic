@@ -17,23 +17,14 @@ pub async fn run() -> Result<()> {
         .await
         .with_context(|| "Schema introspection failed")?;
 
-    // Basic summary — Phase 4 will replace this with full model generation
-    println!(
-        "Schema '{}': {} table(s), {} enum type(s)",
-        args.schema,
-        db_schema.tables.len(),
-        db_schema.enums.len()
-    );
-    for table in &db_schema.tables {
-        println!(
-            "  table '{}': {} column(s), pk={:?}",
-            table.name,
-            table.columns.len(),
-            table.primary_key
-        );
-    }
-    for pg_enum in &db_schema.enums {
-        println!("  enum '{}': {:?}", pg_enum.name, pg_enum.variants);
+    let content = codegen::generate(&db_schema);
+    let written = output::write_output(&args.output, &content)
+        .with_context(|| format!("Failed to write output to {}", args.output.display()))?;
+
+    if written {
+        println!("Generated {}", args.output.display());
+    } else {
+        println!("No changes — {} is up to date", args.output.display());
     }
 
     Ok(())
