@@ -21,15 +21,15 @@
 
 ### Type Mapping
 
-- [ ] **TYPE-01**: Maps `uuid` → `uuid.UUID`
-- [ ] **TYPE-02**: Maps `integer` / `bigint` / `smallint` → `int`
-- [ ] **TYPE-03**: Maps `numeric` / `double precision` / `real` → `float`
-- [ ] **TYPE-04**: Maps `boolean` → `bool`
-- [ ] **TYPE-05**: Maps `text` / `varchar` / `character varying` / `char` → `str`
-- [ ] **TYPE-06**: Maps `json` / `jsonb` → `dict`
-- [ ] **TYPE-07**: Maps all `timestamp` variants (with/without timezone, date, time) → `datetime.datetime`
+- [x] **TYPE-01**: Maps `uuid` → `uuid.UUID`
+- [x] **TYPE-02**: Maps `integer` / `bigint` / `smallint` → `int`
+- [x] **TYPE-03**: Maps `numeric` / `double precision` / `real` → `float`
+- [x] **TYPE-04**: Maps `boolean` → `bool`
+- [x] **TYPE-05**: Maps `text` / `varchar` / `character varying` / `char` → `str`
+- [x] **TYPE-06**: Maps `json` / `jsonb` → `dict`
+- [x] **TYPE-07**: Maps all `timestamp` variants (with/without timezone, date, time) → `datetime.datetime`
 - [x] **TYPE-08**: Maps PostgreSQL arrays → `list[<inner_type>]` with inner type resolved via `pg_type` catalog lookup
-- [ ] **TYPE-09**: Maps `USER-DEFINED` types to the corresponding generated enum class name
+- [x] **TYPE-09**: Maps `USER-DEFINED` types to the corresponding generated enum class name
 
 ### Code Generation
 
@@ -110,15 +110,15 @@
 | INTR-02 | Phase 2 — Schema Introspection | Complete |
 | INTR-03 | Phase 2 — Schema Introspection | Complete |
 | INTR-04 | Phase 2 — Schema Introspection | Complete |
-| TYPE-01 | Phase 3 — Type Mapping | Pending |
-| TYPE-02 | Phase 3 — Type Mapping | Pending |
-| TYPE-03 | Phase 3 — Type Mapping | Pending |
-| TYPE-04 | Phase 3 — Type Mapping | Pending |
-| TYPE-05 | Phase 3 — Type Mapping | Pending |
-| TYPE-06 | Phase 3 — Type Mapping | Pending |
-| TYPE-07 | Phase 3 — Type Mapping | Pending |
+| TYPE-01 | Phase 3 — Type Mapping | Complete |
+| TYPE-02 | Phase 3 — Type Mapping | Complete |
+| TYPE-03 | Phase 3 — Type Mapping | Complete |
+| TYPE-04 | Phase 3 — Type Mapping | Complete |
+| TYPE-05 | Phase 3 — Type Mapping | Complete |
+| TYPE-06 | Phase 3 — Type Mapping | Complete |
+| TYPE-07 | Phase 3 — Type Mapping | Complete |
 | TYPE-08 | Phase 3 — Type Mapping | Complete |
-| TYPE-09 | Phase 3 — Type Mapping | Pending |
+| TYPE-09 | Phase 3 — Type Mapping | Complete |
 | GEN-01 | Phase 4 — Code Generation | Pending |
 | GEN-02 | Phase 4 — Code Generation | Pending |
 | GEN-03 | Phase 4 — Code Generation | Pending |

@@ -10,7 +10,7 @@
 
 **What this is:** A Rust CLI tool that introspects a Supabase/PostgreSQL database schema and generates deterministic, production-grade Pydantic v2 models. Emits a single `generated.py` with typed `Base`, `Create`, `Update`, and `Read` model variants for every table, plus `str, Enum` classes for every PostgreSQL enum type.
 
-**Current Focus:** Phase 3 — Type Mapping
+**Current Focus:** Phase 3 — Type Mapping (Complete)
 
 ---
 
@@ -19,12 +19,12 @@
 | Field | Value |
 |-------|-------|
 | **Current Phase** | 3 — Type Mapping |
-| **Current Plan** | 1 of 2 (03-01 complete) |
-| **Phase Status** | In Progress |
-| **Overall Progress** | 0/7 phases complete (Phase 3 in progress) |
+| **Current Plan** | 2 of 2 (03-02 complete) |
+| **Phase Status** | Complete |
+| **Overall Progress** | 1/7 phases complete (Phase 3 done) |
 
 ```
-Progress: [░░░░░░░] 0/7 phases (Phase 3: 1/2 plans done)
+Progress: [█░░░░░░] 1/7 phases (Phase 3: 2/2 plans done)
 ```
 
 ---
@@ -35,7 +35,7 @@ Progress: [░░░░░░░] 0/7 phases (Phase 3: 1/2 plans done)
 |-------|--------|-----------|
 | 1. Project Foundation | In Progress (2/6 plans done) | - |
 | 2. Schema Introspection | Complete (3/3 plans done) | 2026-02-24 |
-| 3. Type Mapping | In Progress (1/2 plans done) | - |
+| 3. Type Mapping | Complete (2/2 plans done) | 2026-02-25 |
 | 4. Code Generation | Not started | - |
 | 5. File Output | Not started | - |
 | 6. Testing | Not started | - |
@@ -64,6 +64,9 @@ Progress: [░░░░░░░] 0/7 phases (Phase 3: 1/2 plans done)
 | Vec linear scan for enum accumulation in assemble() | Preserves SQL insertion order without indexmap dependency; SQL ORDER BY delivers rows in correct order |
 | Array type query has no schema bind parameter | Built-in array types (_int4, _text, etc.) live in pg_catalog, not user schema — no $1 filter needed |
 | `pub mod typemap` declared before file exists | Reuse forward declaration pattern from Phase 2; Plan 02 creates src/typemap.rs |
+| Match on `udt_name` for scalar types | More stable than verbose `data_type` strings like "character varying" |
+| `date` → `datetime.date`, `time` → `datetime.time` | Practical Pydantic convention preserving type precision |
+| `interval` → `datetime.timedelta` | Correct Python equivalent, import datetime |
 
 ---
 
@@ -117,9 +120,10 @@ Progress: [░░░░░░░] 0/7 phases (Phase 3: 1/2 plans done)
 | 02-schema-introspection | 02 | 1min | 2 | 1 |
 | 02-schema-introspection | 03 | ~30min | 3 | 2 |
 | 03-type-mapping | 01 | 2min | 2 | 3 |
+| 03-type-mapping | 02 | 2min | 2 | 1 |
 
 ---
 
 *State initialized: 2026-02-24*
-*Last updated: 2026-02-25 — completed 03-01-PLAN.md*
-*Stopped at: Completed 03-01-PLAN.md — ready for 03-02 (Type Mapper Implementation)*
+*Last updated: 2026-02-25 — completed 03-02-PLAN.md*
+*Stopped at: Completed 03-02-PLAN.md — Phase 3 complete, ready for Phase 4 (Code Generation)*
