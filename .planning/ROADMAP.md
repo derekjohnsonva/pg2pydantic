@@ -25,7 +25,7 @@
 | 1. Project Foundation | 0/2 | Not started | - |
 | 2. Schema Introspection | 0/3 | Not started | - |
 | 3. Type Mapping | 0/2 | Not started | - |
-| 4. Code Generation | 0/? | Not started | - |
+| 4. Code Generation | 0/2 | Not started | - |
 | 5. File Output | 0/? | Not started | - |
 | 6. Testing | 0/? | Not started | - |
 | 7. CI Integration | 0/? | Not started | - |
@@ -92,7 +92,11 @@ Plans:
   3. The generated file opens with `## AUTO-GENERATED FILE. DO NOT EDIT.` and has a correct, minimal, sorted import block
   4. Tables are ordered alphabetically in the output; columns within each table appear in ordinal position order
   5. Running the tool twice against the same schema produces byte-for-byte identical output
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 04-01-PLAN.md — TDD: Enum class generation with variant normalization (GEN-05, GEN-06)
+- [ ] 04-02-PLAN.md — TDD: Full Python file generation with model variants, imports, and header (GEN-01 through GEN-04, GEN-07 through GEN-09)
 
 ### Phase 5: File Output
 **Goal**: The tool writes its output atomically and idempotently — never corrupting a partially-written file, never rewriting an unchanged file, and never failing because the target directory doesn't exist.
