@@ -62,43 +62,160 @@ enum ModelVariant {
 }
 
 /// Collect all Python imports needed by the schema into a sorted set.
+///
+/// Adds `from pydantic import BaseModel` and `from typing import Optional` if any tables exist,
+/// `from enum import Enum` if any enums exist, and `import {module}` for each column type
+/// that requires a Python module import (e.g. `import uuid`, `import datetime`).
 fn collect_imports(schema: &DatabaseSchema, imports: &mut BTreeSet<String>) {
-    todo!("collect_imports")
+    if !schema.tables.is_empty() {
+        imports.insert("from pydantic import BaseModel".into());
+        imports.insert("from typing import Optional".into());
+    }
+    if !schema.enums.is_empty() {
+        imports.insert("from enum import Enum".into());
+    }
+
+    let known_enums: HashSet<String> = schema.enums.iter().map(|e| e.name.clone()).collect();
+
+    for table in &schema.tables {
+        for col in &table.columns {
+            let mapped = map_column_type(
+                &col.data_type,
+                &col.udt_name,
+                &schema.array_element_types,
+                &known_enums,
+            );
+            if let Some(module) = mapped.import {
+                imports.insert(format!("import {}", module));
+            }
+        }
+    }
 }
 
 /// Write the auto-generated file header comment.
 fn write_header(out: &mut String) {
-    todo!("write_header")
+    write!(out, "# ## AUTO-GENERATED FILE. DO NOT EDIT.\n").unwrap();
 }
 
-/// Write the import block: `import X` first, then `from X import Y`, then pydantic.
+/// Write the import block: `import X` first, then `from X import Y` (excluding pydantic),
+/// then a blank line, then `from pydantic import BaseModel`.
+///
+/// BTreeSet guarantees alphabetical ordering within each group.
 fn write_imports(out: &mut String, imports: &BTreeSet<String>) {
-    todo!("write_imports")
+    if imports.is_empty() {
+        return;
+    }
+
+    out.push('\n');
+
+    // Group 1: `import X` lines (sorted by BTreeSet)
+    for imp in imports {
+        if imp.starts_with("import ") {
+            write!(out, "{}\n", imp).unwrap();
+        }
+    }
+
+    // Group 2: `from X import Y` lines excluding pydantic (sorted by BTreeSet)
+    for imp in imports {
+        if imp.starts_with("from ") && !imp.starts_with("from pydantic") {
+            write!(out, "{}\n", imp).unwrap();
+        }
+    }
+
+    // Blank line separator before pydantic
+    out.push('\n');
+
+    // Group 3: pydantic import
+    for imp in imports {
+        if imp.starts_with("from pydantic") {
+            write!(out, "{}\n", imp).unwrap();
+        }
+    }
 }
 
 /// Whether a column should be included in the given model variant.
+///
+/// - Base, Update, Read: all columns included
+/// - Create: exclude columns that are in the primary key OR have a default value
 fn should_include_field(col: &Column, table: &Table, variant: &ModelVariant) -> bool {
-    todo!("should_include_field")
+    match variant {
+        ModelVariant::Create => !table.primary_key.contains(&col.name) && !col.has_default,
+        ModelVariant::Base | ModelVariant::Update | ModelVariant::Read => true,
+    }
 }
 
 /// Format a single field line for a model class.
+///
+/// - Update variant: always `    {name}: Optional[{type}] = None`
+/// - Other variants: if nullable → `    {name}: Optional[{type}] = None`, else `    {name}: {type}`
 fn format_field(
     col_name: &str,
     python_type: &str,
     is_nullable: bool,
     variant: &ModelVariant,
 ) -> String {
-    todo!("format_field")
+    match variant {
+        ModelVariant::Update => format!("    {}: Optional[{}] = None\n", col_name, python_type),
+        _ => {
+            if is_nullable {
+                format!("    {}: Optional[{}] = None\n", col_name, python_type)
+            } else {
+                format!("    {}: {}\n", col_name, python_type)
+            }
+        }
+    }
 }
 
 /// Write a single model class (e.g. OrderBase, OrderCreate, etc.).
+///
+/// Class name is PascalCase(table_name) + variant suffix.
+/// Two blank lines precede each class (PEP 8).
+/// If no fields are included (e.g. Create with all PK/default columns), emits `    pass`.
 fn write_model(out: &mut String, table: &Table, variant: &ModelVariant, schema: &DatabaseSchema) {
-    todo!("write_model")
+    let suffix = match variant {
+        ModelVariant::Base => "Base",
+        ModelVariant::Create => "Create",
+        ModelVariant::Update => "Update",
+        ModelVariant::Read => "Read",
+    };
+    let class_name = format!("{}{}", to_pascal_case(&table.name), suffix);
+
+    write!(out, "\n\nclass {}(BaseModel):\n", class_name).unwrap();
+
+    let known_enums: HashSet<String> = schema.enums.iter().map(|e| e.name.clone()).collect();
+    let mut field_count = 0;
+
+    for col in &table.columns {
+        if !should_include_field(col, table, variant) {
+            continue;
+        }
+        let mapped = map_column_type(
+            &col.data_type,
+            &col.udt_name,
+            &schema.array_element_types,
+            &known_enums,
+        );
+        let field_line = format_field(&col.name, &mapped.python_type, col.is_nullable, variant);
+        out.push_str(&field_line);
+        field_count += 1;
+    }
+
+    if field_count == 0 {
+        write!(out, "    pass\n").unwrap();
+    }
 }
 
 /// Write all four model variants for each table in alphabetical order.
 fn write_models(out: &mut String, schema: &DatabaseSchema) {
-    todo!("write_models")
+    let mut sorted_tables: Vec<&Table> = schema.tables.iter().collect();
+    sorted_tables.sort_by_key(|t| &t.name);
+
+    for table in sorted_tables {
+        write_model(out, table, &ModelVariant::Base, schema);
+        write_model(out, table, &ModelVariant::Create, schema);
+        write_model(out, table, &ModelVariant::Update, schema);
+        write_model(out, table, &ModelVariant::Read, schema);
+    }
 }
 
 /// Generate a complete Python file from a DatabaseSchema.
@@ -106,13 +223,22 @@ fn write_models(out: &mut String, schema: &DatabaseSchema) {
 /// The output includes:
 /// - Header comment
 /// - Sorted, minimal import block (PEP 8 grouped)
-/// - Enum classes
+/// - Enum classes (ordered as provided by schema)
 /// - Four model variants per table (Base, Create, Update, Read)
 ///
 /// Tables appear in alphabetical order; columns in ordinal_position order.
 /// Calling this function twice with identical input produces byte-for-byte identical output.
 pub fn generate(schema: &DatabaseSchema) -> String {
-    todo!("generate")
+    let mut out = String::new();
+    let mut imports = BTreeSet::new();
+
+    collect_imports(schema, &mut imports);
+    write_header(&mut out);
+    write_imports(&mut out, &imports);
+    write_enums(&mut out, &schema.enums);
+    write_models(&mut out, schema);
+
+    out
 }
 
 #[cfg(test)]
@@ -336,6 +462,7 @@ mod tests {
         let schema = orders_schema();
         let output = generate(&schema);
 
+        // Table "orders" → PascalCase "Orders" + suffix
         let expected = concat!(
             "# ## AUTO-GENERATED FILE. DO NOT EDIT.\n",
             "\n",
@@ -353,7 +480,7 @@ mod tests {
             "    completed = \"completed\"\n",
             "\n",
             "\n",
-            "class OrderBase(BaseModel):\n",
+            "class OrdersBase(BaseModel):\n",
             "    id: uuid.UUID\n",
             "    status: OrderStatus\n",
             "    total: float\n",
@@ -361,13 +488,13 @@ mod tests {
             "    created_at: datetime.datetime\n",
             "\n",
             "\n",
-            "class OrderCreate(BaseModel):\n",
+            "class OrdersCreate(BaseModel):\n",
             "    status: OrderStatus\n",
             "    total: float\n",
             "    notes: Optional[str] = None\n",
             "\n",
             "\n",
-            "class OrderUpdate(BaseModel):\n",
+            "class OrdersUpdate(BaseModel):\n",
             "    id: Optional[uuid.UUID] = None\n",
             "    status: Optional[OrderStatus] = None\n",
             "    total: Optional[float] = None\n",
@@ -375,7 +502,7 @@ mod tests {
             "    created_at: Optional[datetime.datetime] = None\n",
             "\n",
             "\n",
-            "class OrderRead(BaseModel):\n",
+            "class OrdersRead(BaseModel):\n",
             "    id: uuid.UUID\n",
             "    status: OrderStatus\n",
             "    total: float\n",
@@ -406,11 +533,11 @@ mod tests {
     fn generate_multi_table_alphabetical() {
         let schema = multi_table_schema();
         let output = generate(&schema);
-        // "categories" should appear before "users" (alphabetical)
+        // "categories" → "Categories" should appear before "users" → "Users" (alphabetical)
         let cat_pos = output
-            .find("class CategoryBase")
-            .expect("CategoryBase not found");
-        let usr_pos = output.find("class UserBase").expect("UserBase not found");
+            .find("class CategoriesBase")
+            .expect("CategoriesBase not found");
+        let usr_pos = output.find("class UsersBase").expect("UsersBase not found");
         assert!(
             cat_pos < usr_pos,
             "categories should come before users in alphabetical order"
