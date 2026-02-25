@@ -10,7 +10,7 @@
 
 **What this is:** A Rust CLI tool that introspects a Supabase/PostgreSQL database schema and generates deterministic, production-grade Pydantic v2 models. Emits a single `generated.py` with typed `Base`, `Create`, `Update`, and `Read` model variants for every table, plus `str, Enum` classes for every PostgreSQL enum type.
 
-**Current Focus:** Phase 1 — Project Foundation
+**Current Focus:** Phase 3 — Type Mapping
 
 ---
 
@@ -18,13 +18,13 @@
 
 | Field | Value |
 |-------|-------|
-| **Current Phase** | 2 — Schema Introspection |
-| **Current Plan** | 3 of 3 (02-03 complete) |
-| **Phase Status** | Complete |
-| **Overall Progress** | 0/7 phases complete (Phase 2 done, moving to Phase 3) |
+| **Current Phase** | 3 — Type Mapping |
+| **Current Plan** | 1 of 2 (03-01 complete) |
+| **Phase Status** | In Progress |
+| **Overall Progress** | 0/7 phases complete (Phase 3 in progress) |
 
 ```
-Progress: [░░░░░░░] 0/7 phases (Phase 2 complete)
+Progress: [░░░░░░░] 0/7 phases (Phase 3: 1/2 plans done)
 ```
 
 ---
@@ -35,7 +35,7 @@ Progress: [░░░░░░░] 0/7 phases (Phase 2 complete)
 |-------|--------|-----------|
 | 1. Project Foundation | In Progress (2/6 plans done) | - |
 | 2. Schema Introspection | Complete (3/3 plans done) | 2026-02-24 |
-| 3. Type Mapping | Not started | - |
+| 3. Type Mapping | In Progress (1/2 plans done) | - |
 | 4. Code Generation | Not started | - |
 | 5. File Output | Not started | - |
 | 6. Testing | Not started | - |
@@ -62,6 +62,8 @@ Progress: [░░░░░░░] 0/7 phases (Phase 2 complete)
 | `pub mod introspect` declared before file exists | Forward declaration in lib.rs intentional; Plan 02 creates introspect.rs to resolve compile error |
 | BTreeMap for table grouping in assemble() | Alphabetical ordering for free at iteration time — no explicit sort needed; aligns with GEN-09 |
 | Vec linear scan for enum accumulation in assemble() | Preserves SQL insertion order without indexmap dependency; SQL ORDER BY delivers rows in correct order |
+| Array type query has no schema bind parameter | Built-in array types (_int4, _text, etc.) live in pg_catalog, not user schema — no $1 filter needed |
+| `pub mod typemap` declared before file exists | Reuse forward declaration pattern from Phase 2; Plan 02 creates src/typemap.rs |
 
 ---
 
@@ -114,9 +116,10 @@ Progress: [░░░░░░░] 0/7 phases (Phase 2 complete)
 | 02-schema-introspection | 01 | 1min | 2 | 2 |
 | 02-schema-introspection | 02 | 1min | 2 | 1 |
 | 02-schema-introspection | 03 | ~30min | 3 | 2 |
+| 03-type-mapping | 01 | 2min | 2 | 3 |
 
 ---
 
 *State initialized: 2026-02-24*
-*Last updated: 2026-02-24 — completed 02-03-PLAN.md (Phase 2 complete)*
-*Stopped at: Completed 02-03-PLAN.md — ready for Phase 3 (Type Mapping)*
+*Last updated: 2026-02-25 — completed 03-01-PLAN.md*
+*Stopped at: Completed 03-01-PLAN.md — ready for 03-02 (Type Mapper Implementation)*

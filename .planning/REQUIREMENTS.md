@@ -28,7 +28,7 @@
 - [ ] **TYPE-05**: Maps `text` / `varchar` / `character varying` / `char` → `str`
 - [ ] **TYPE-06**: Maps `json` / `jsonb` → `dict`
 - [ ] **TYPE-07**: Maps all `timestamp` variants (with/without timezone, date, time) → `datetime.datetime`
-- [ ] **TYPE-08**: Maps PostgreSQL arrays → `list[<inner_type>]` with inner type resolved via `pg_type` catalog lookup
+- [x] **TYPE-08**: Maps PostgreSQL arrays → `list[<inner_type>]` with inner type resolved via `pg_type` catalog lookup
 - [ ] **TYPE-09**: Maps `USER-DEFINED` types to the corresponding generated enum class name
 
 ### Code Generation
@@ -117,7 +117,7 @@
 | TYPE-05 | Phase 3 — Type Mapping | Pending |
 | TYPE-06 | Phase 3 — Type Mapping | Pending |
 | TYPE-07 | Phase 3 — Type Mapping | Pending |
-| TYPE-08 | Phase 3 — Type Mapping | Pending |
+| TYPE-08 | Phase 3 — Type Mapping | Complete |
 | TYPE-09 | Phase 3 — Type Mapping | Pending |
 | GEN-01 | Phase 4 — Code Generation | Pending |
 | GEN-02 | Phase 4 — Code Generation | Pending |
