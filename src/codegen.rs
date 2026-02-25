@@ -1,12 +1,14 @@
-//! Python code generation — enum classes and (later) Pydantic model classes.
+//! Python code generation — enum classes and Pydantic model classes.
 //!
 //! This module converts the in-memory `DatabaseSchema` into Python source code.
-//! Phase 4 Plan 01 covers enum generation; subsequent plans add model classes.
+//! It produces a complete, deterministic Python file with header, sorted imports,
+//! enum classes, and four model variants (Base, Create, Update, Read) per table.
 
+use std::collections::{BTreeSet, HashSet};
 use std::fmt::Write;
 
-use crate::schema::PgEnum;
-use crate::typemap::to_pascal_case;
+use crate::schema::{Column, DatabaseSchema, PgEnum, Table};
+use crate::typemap::{map_column_type, to_pascal_case};
 
 /// Normalize a PostgreSQL enum variant string into a valid Python identifier.
 ///
@@ -51,10 +53,73 @@ fn write_enums(out: &mut String, enums: &[PgEnum]) {
     }
 }
 
+/// Which model variant to generate.
+enum ModelVariant {
+    Base,
+    Create,
+    Update,
+    Read,
+}
+
+/// Collect all Python imports needed by the schema into a sorted set.
+fn collect_imports(schema: &DatabaseSchema, imports: &mut BTreeSet<String>) {
+    todo!("collect_imports")
+}
+
+/// Write the auto-generated file header comment.
+fn write_header(out: &mut String) {
+    todo!("write_header")
+}
+
+/// Write the import block: `import X` first, then `from X import Y`, then pydantic.
+fn write_imports(out: &mut String, imports: &BTreeSet<String>) {
+    todo!("write_imports")
+}
+
+/// Whether a column should be included in the given model variant.
+fn should_include_field(col: &Column, table: &Table, variant: &ModelVariant) -> bool {
+    todo!("should_include_field")
+}
+
+/// Format a single field line for a model class.
+fn format_field(
+    col_name: &str,
+    python_type: &str,
+    is_nullable: bool,
+    variant: &ModelVariant,
+) -> String {
+    todo!("format_field")
+}
+
+/// Write a single model class (e.g. OrderBase, OrderCreate, etc.).
+fn write_model(out: &mut String, table: &Table, variant: &ModelVariant, schema: &DatabaseSchema) {
+    todo!("write_model")
+}
+
+/// Write all four model variants for each table in alphabetical order.
+fn write_models(out: &mut String, schema: &DatabaseSchema) {
+    todo!("write_models")
+}
+
+/// Generate a complete Python file from a DatabaseSchema.
+///
+/// The output includes:
+/// - Header comment
+/// - Sorted, minimal import block (PEP 8 grouped)
+/// - Enum classes
+/// - Four model variants per table (Base, Create, Update, Read)
+///
+/// Tables appear in alphabetical order; columns in ordinal_position order.
+/// Calling this function twice with identical input produces byte-for-byte identical output.
+pub fn generate(schema: &DatabaseSchema) -> String {
+    todo!("generate")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::schema::PgEnum;
+    use crate::schema::{Column, DatabaseSchema, ForeignKey, PgEnum, Table};
+    use std::collections::HashMap;
 
     // ── normalize_enum_variant tests ────────────────────────────────
 
@@ -153,5 +218,408 @@ mod tests {
         let mut out = String::new();
         write_enums(&mut out, &enums);
         assert_eq!(out, "");
+    }
+
+    // ── Helper: build test schemas ──────────────────────────────────
+
+    fn make_column(
+        name: &str,
+        data_type: &str,
+        udt_name: &str,
+        is_nullable: bool,
+        has_default: bool,
+        ordinal: i32,
+    ) -> Column {
+        Column {
+            name: name.into(),
+            data_type: data_type.into(),
+            udt_name: udt_name.into(),
+            is_nullable,
+            has_default,
+            ordinal_position: ordinal,
+        }
+    }
+
+    fn orders_schema() -> DatabaseSchema {
+        DatabaseSchema {
+            tables: vec![Table {
+                name: "orders".into(),
+                columns: vec![
+                    make_column("id", "uuid", "uuid", false, true, 1),
+                    make_column("status", "USER-DEFINED", "order_status", false, false, 2),
+                    make_column("total", "double precision", "float8", false, false, 3),
+                    make_column("notes", "text", "text", true, false, 4),
+                    make_column(
+                        "created_at",
+                        "timestamp with time zone",
+                        "timestamptz",
+                        false,
+                        true,
+                        5,
+                    ),
+                ],
+                primary_key: vec!["id".into()],
+                foreign_keys: vec![],
+            }],
+            enums: vec![PgEnum {
+                name: "order_status".into(),
+                variants: vec!["pending".into(), "in_progress".into(), "completed".into()],
+            }],
+            array_element_types: HashMap::new(),
+        }
+    }
+
+    fn empty_schema() -> DatabaseSchema {
+        DatabaseSchema {
+            tables: vec![],
+            enums: vec![],
+            array_element_types: HashMap::new(),
+        }
+    }
+
+    fn all_defaults_table_schema() -> DatabaseSchema {
+        // Table where all columns are PK or have defaults → Create model has `pass`
+        DatabaseSchema {
+            tables: vec![Table {
+                name: "audit_log".into(),
+                columns: vec![
+                    make_column("id", "integer", "int4", false, true, 1),
+                    make_column(
+                        "created_at",
+                        "timestamp with time zone",
+                        "timestamptz",
+                        false,
+                        true,
+                        2,
+                    ),
+                ],
+                primary_key: vec!["id".into()],
+                foreign_keys: vec![],
+            }],
+            enums: vec![],
+            array_element_types: HashMap::new(),
+        }
+    }
+
+    fn multi_table_schema() -> DatabaseSchema {
+        // Two tables: "users" and "categories" — should appear in alphabetical order
+        DatabaseSchema {
+            tables: vec![
+                Table {
+                    name: "users".into(),
+                    columns: vec![
+                        make_column("id", "uuid", "uuid", false, true, 1),
+                        make_column("email", "character varying", "varchar", false, false, 2),
+                    ],
+                    primary_key: vec!["id".into()],
+                    foreign_keys: vec![],
+                },
+                Table {
+                    name: "categories".into(),
+                    columns: vec![
+                        make_column("id", "integer", "int4", false, true, 1),
+                        make_column("name", "text", "text", false, false, 2),
+                    ],
+                    primary_key: vec!["id".into()],
+                    foreign_keys: vec![],
+                },
+            ],
+            enums: vec![],
+            array_element_types: HashMap::new(),
+        }
+    }
+
+    // ── generate() tests ────────────────────────────────────────────
+
+    #[test]
+    fn generate_single_table_with_enum() {
+        let schema = orders_schema();
+        let output = generate(&schema);
+
+        let expected = concat!(
+            "# ## AUTO-GENERATED FILE. DO NOT EDIT.\n",
+            "\n",
+            "import datetime\n",
+            "import uuid\n",
+            "from enum import Enum\n",
+            "from typing import Optional\n",
+            "\n",
+            "from pydantic import BaseModel\n",
+            "\n",
+            "\n",
+            "class OrderStatus(str, Enum):\n",
+            "    pending = \"pending\"\n",
+            "    in_progress = \"in_progress\"\n",
+            "    completed = \"completed\"\n",
+            "\n",
+            "\n",
+            "class OrderBase(BaseModel):\n",
+            "    id: uuid.UUID\n",
+            "    status: OrderStatus\n",
+            "    total: float\n",
+            "    notes: Optional[str] = None\n",
+            "    created_at: datetime.datetime\n",
+            "\n",
+            "\n",
+            "class OrderCreate(BaseModel):\n",
+            "    status: OrderStatus\n",
+            "    total: float\n",
+            "    notes: Optional[str] = None\n",
+            "\n",
+            "\n",
+            "class OrderUpdate(BaseModel):\n",
+            "    id: Optional[uuid.UUID] = None\n",
+            "    status: Optional[OrderStatus] = None\n",
+            "    total: Optional[float] = None\n",
+            "    notes: Optional[str] = None\n",
+            "    created_at: Optional[datetime.datetime] = None\n",
+            "\n",
+            "\n",
+            "class OrderRead(BaseModel):\n",
+            "    id: uuid.UUID\n",
+            "    status: OrderStatus\n",
+            "    total: float\n",
+            "    notes: Optional[str] = None\n",
+            "    created_at: datetime.datetime\n",
+        );
+
+        assert_eq!(output, expected);
+    }
+
+    #[test]
+    fn generate_empty_schema() {
+        let schema = empty_schema();
+        let output = generate(&schema);
+        // Empty schema: header only, no imports, no classes
+        assert_eq!(output, "# ## AUTO-GENERATED FILE. DO NOT EDIT.\n");
+    }
+
+    #[test]
+    fn generate_create_model_pass_body() {
+        let schema = all_defaults_table_schema();
+        let output = generate(&schema);
+        // The Create model should have `pass` since all columns are PK or have defaults
+        assert!(output.contains("class AuditLogCreate(BaseModel):\n    pass\n"));
+    }
+
+    #[test]
+    fn generate_multi_table_alphabetical() {
+        let schema = multi_table_schema();
+        let output = generate(&schema);
+        // "categories" should appear before "users" (alphabetical)
+        let cat_pos = output
+            .find("class CategoryBase")
+            .expect("CategoryBase not found");
+        let usr_pos = output.find("class UserBase").expect("UserBase not found");
+        assert!(
+            cat_pos < usr_pos,
+            "categories should come before users in alphabetical order"
+        );
+    }
+
+    #[test]
+    fn generate_deterministic() {
+        let schema = orders_schema();
+        let output1 = generate(&schema);
+        let output2 = generate(&schema);
+        assert_eq!(
+            output1, output2,
+            "generate() must be deterministic: same input → same output"
+        );
+    }
+
+    // ── should_include_field tests ──────────────────────────────────
+
+    #[test]
+    fn should_include_base_always() {
+        let table = Table {
+            name: "t".into(),
+            columns: vec![make_column("id", "uuid", "uuid", false, true, 1)],
+            primary_key: vec!["id".into()],
+            foreign_keys: vec![],
+        };
+        let col = &table.columns[0];
+        assert!(should_include_field(col, &table, &ModelVariant::Base));
+    }
+
+    #[test]
+    fn should_exclude_pk_from_create() {
+        let table = Table {
+            name: "t".into(),
+            columns: vec![make_column("id", "uuid", "uuid", false, true, 1)],
+            primary_key: vec!["id".into()],
+            foreign_keys: vec![],
+        };
+        let col = &table.columns[0];
+        assert!(!should_include_field(col, &table, &ModelVariant::Create));
+    }
+
+    #[test]
+    fn should_exclude_default_from_create() {
+        let table = Table {
+            name: "t".into(),
+            columns: vec![make_column(
+                "created_at",
+                "timestamptz",
+                "timestamptz",
+                false,
+                true,
+                1,
+            )],
+            primary_key: vec![],
+            foreign_keys: vec![],
+        };
+        let col = &table.columns[0];
+        assert!(!should_include_field(col, &table, &ModelVariant::Create));
+    }
+
+    #[test]
+    fn should_include_non_pk_non_default_in_create() {
+        let table = Table {
+            name: "t".into(),
+            columns: vec![make_column("email", "text", "text", false, false, 1)],
+            primary_key: vec![],
+            foreign_keys: vec![],
+        };
+        let col = &table.columns[0];
+        assert!(should_include_field(col, &table, &ModelVariant::Create));
+    }
+
+    #[test]
+    fn should_include_update_always() {
+        let table = Table {
+            name: "t".into(),
+            columns: vec![make_column("id", "uuid", "uuid", false, true, 1)],
+            primary_key: vec!["id".into()],
+            foreign_keys: vec![],
+        };
+        let col = &table.columns[0];
+        assert!(should_include_field(col, &table, &ModelVariant::Update));
+    }
+
+    #[test]
+    fn should_include_read_always() {
+        let table = Table {
+            name: "t".into(),
+            columns: vec![make_column("id", "uuid", "uuid", false, true, 1)],
+            primary_key: vec!["id".into()],
+            foreign_keys: vec![],
+        };
+        let col = &table.columns[0];
+        assert!(should_include_field(col, &table, &ModelVariant::Read));
+    }
+
+    // ── format_field tests ──────────────────────────────────────────
+
+    #[test]
+    fn format_field_not_nullable_base() {
+        let result = format_field("email", "str", false, &ModelVariant::Base);
+        assert_eq!(result, "    email: str\n");
+    }
+
+    #[test]
+    fn format_field_nullable_base() {
+        let result = format_field("notes", "str", true, &ModelVariant::Base);
+        assert_eq!(result, "    notes: Optional[str] = None\n");
+    }
+
+    #[test]
+    fn format_field_update_always_optional() {
+        let result = format_field("email", "str", false, &ModelVariant::Update);
+        assert_eq!(result, "    email: Optional[str] = None\n");
+    }
+
+    #[test]
+    fn format_field_nullable_update() {
+        let result = format_field("notes", "str", true, &ModelVariant::Update);
+        assert_eq!(result, "    notes: Optional[str] = None\n");
+    }
+
+    // ── collect_imports tests ───────────────────────────────────────
+
+    #[test]
+    fn collect_imports_includes_pydantic_for_tables() {
+        let schema = orders_schema();
+        let mut imports = BTreeSet::new();
+        collect_imports(&schema, &mut imports);
+        assert!(imports.contains("from pydantic import BaseModel"));
+        assert!(imports.contains("from typing import Optional"));
+    }
+
+    #[test]
+    fn collect_imports_includes_enum_for_enums() {
+        let schema = orders_schema();
+        let mut imports = BTreeSet::new();
+        collect_imports(&schema, &mut imports);
+        assert!(imports.contains("from enum import Enum"));
+    }
+
+    #[test]
+    fn collect_imports_includes_module_imports() {
+        let schema = orders_schema();
+        let mut imports = BTreeSet::new();
+        collect_imports(&schema, &mut imports);
+        assert!(imports.contains("import datetime"));
+        assert!(imports.contains("import uuid"));
+    }
+
+    #[test]
+    fn collect_imports_empty_schema() {
+        let schema = empty_schema();
+        let mut imports = BTreeSet::new();
+        collect_imports(&schema, &mut imports);
+        assert!(imports.is_empty());
+    }
+
+    // ── write_header tests ──────────────────────────────────────────
+
+    #[test]
+    fn write_header_output() {
+        let mut out = String::new();
+        write_header(&mut out);
+        assert_eq!(out, "# ## AUTO-GENERATED FILE. DO NOT EDIT.\n");
+    }
+
+    // ── write_imports tests ─────────────────────────────────────────
+
+    #[test]
+    fn write_imports_grouped_and_sorted() {
+        let mut imports = BTreeSet::new();
+        imports.insert("import uuid".into());
+        imports.insert("import datetime".into());
+        imports.insert("from enum import Enum".into());
+        imports.insert("from typing import Optional".into());
+        imports.insert("from pydantic import BaseModel".into());
+
+        let mut out = String::new();
+        write_imports(&mut out, &imports);
+
+        let expected = concat!(
+            "\n",
+            "import datetime\n",
+            "import uuid\n",
+            "from enum import Enum\n",
+            "from typing import Optional\n",
+            "\n",
+            "from pydantic import BaseModel\n",
+        );
+        assert_eq!(out, expected);
+    }
+
+    #[test]
+    fn write_imports_empty() {
+        let imports = BTreeSet::new();
+        let mut out = String::new();
+        write_imports(&mut out, &imports);
+        assert_eq!(out, "");
+    }
+
+    // ── Header line test ────────────────────────────────────────────
+
+    #[test]
+    fn generate_starts_with_header() {
+        let schema = orders_schema();
+        let output = generate(&schema);
+        assert!(output.starts_with("# ## AUTO-GENERATED FILE. DO NOT EDIT.\n"));
     }
 }
