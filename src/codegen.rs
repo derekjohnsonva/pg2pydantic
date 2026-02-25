@@ -257,7 +257,8 @@ pub fn generate(schema: &DatabaseSchema) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::schema::{Column, DatabaseSchema, PgEnum, Table};
+    use crate::schema::{Column, DatabaseSchema, ForeignKey, PgEnum, Table};
+    use insta::assert_snapshot;
     use std::collections::HashMap;
 
     // ── normalize_enum_variant tests ────────────────────────────────
@@ -765,5 +766,93 @@ mod tests {
         let schema = orders_schema();
         let output = generate(&schema);
         assert!(output.starts_with("# ## AUTO-GENERATED FILE. DO NOT EDIT.\n"));
+    }
+
+    // ── Snapshot tests ───────────────────────────────────────────────
+
+    /// Rich fixture schema exercising all 9 type cases, enum normalization,
+    /// multi-table sorting, nullable columns, PK + default exclusion from Create,
+    /// and foreign keys.
+    fn rich_fixture_schema() -> DatabaseSchema {
+        DatabaseSchema {
+            tables: vec![
+                // "products" appears second alphabetically after "categories"
+                Table {
+                    name: "products".into(),
+                    columns: vec![
+                        // TYPE-01: uuid PK with default
+                        make_column("id", "uuid", "uuid", false, true, 1),
+                        // TYPE-05: text, not null
+                        make_column("name", "text", "text", false, false, 2),
+                        // TYPE-03: numeric, not null
+                        make_column("price", "numeric", "numeric", false, false, 3),
+                        // TYPE-05: text, nullable
+                        make_column("description", "text", "text", true, false, 4),
+                        // TYPE-04: boolean, not null, has_default
+                        make_column("is_active", "boolean", "bool", false, true, 5),
+                        // TYPE-06: jsonb, nullable
+                        make_column("metadata", "jsonb", "jsonb", true, false, 6),
+                        // TYPE-08: ARRAY of text, nullable
+                        make_column("tags", "ARRAY", "_text", true, false, 7),
+                        // TYPE-02: integer FK → categories.id
+                        make_column("category_id", "integer", "int4", false, false, 8),
+                        // TYPE-09: USER-DEFINED enum
+                        make_column("status", "USER-DEFINED", "product_status", false, false, 9),
+                        // TYPE-07: timestamptz, not null, has_default
+                        make_column(
+                            "created_at",
+                            "timestamp with time zone",
+                            "timestamptz",
+                            false,
+                            true,
+                            10,
+                        ),
+                        // TYPE-07: date, nullable
+                        make_column("release_date", "date", "date", true, false, 11),
+                    ],
+                    primary_key: vec!["id".into()],
+                    foreign_keys: vec![ForeignKey {
+                        column_name: "category_id".into(),
+                        referenced_table: "categories".into(),
+                        referenced_column: "id".into(),
+                    }],
+                },
+                // "categories" appears first alphabetically
+                Table {
+                    name: "categories".into(),
+                    columns: vec![
+                        // TYPE-02: integer PK with default (serial)
+                        make_column("id", "integer", "int4", false, true, 1),
+                        // TYPE-05: varchar, not null
+                        make_column("name", "character varying", "varchar", false, false, 2),
+                        // TYPE-02: integer, nullable (self-referential parent)
+                        make_column("parent_id", "integer", "int4", true, false, 3),
+                    ],
+                    primary_key: vec!["id".into()],
+                    foreign_keys: vec![],
+                },
+            ],
+            enums: vec![PgEnum {
+                name: "product_status".into(),
+                variants: vec![
+                    "active".into(),
+                    "on hold".into(),
+                    "out-of-stock".into(),
+                    "3rd party".into(),
+                ],
+            }],
+            array_element_types: {
+                let mut m = HashMap::new();
+                m.insert("_text".into(), "text".into());
+                m
+            },
+        }
+    }
+
+    #[test]
+    fn snapshot_rich_schema() {
+        let schema = rich_fixture_schema();
+        let output = generate(&schema);
+        assert_snapshot!(output);
     }
 }

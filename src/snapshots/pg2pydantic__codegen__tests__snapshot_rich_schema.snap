@@ -1,0 +1,95 @@
+---
+source: src/codegen.rs
+expression: output
+---
+# ## AUTO-GENERATED FILE. DO NOT EDIT.
+
+import datetime
+import uuid
+from enum import Enum
+from typing import Optional
+
+from pydantic import BaseModel
+
+
+class ProductStatus(str, Enum):
+    active = "active"
+    on_hold = "on hold"
+    out_of_stock = "out-of-stock"
+    _3rd_party = "3rd party"
+
+
+class CategoriesBase(BaseModel):
+    id: int
+    name: str
+    parent_id: Optional[int] = None
+
+
+class CategoriesCreate(BaseModel):
+    name: str
+    parent_id: Optional[int] = None
+
+
+class CategoriesUpdate(BaseModel):
+    id: Optional[int] = None
+    name: Optional[str] = None
+    parent_id: Optional[int] = None
+
+
+class CategoriesRead(BaseModel):
+    id: int
+    name: str
+    parent_id: Optional[int] = None
+
+
+class ProductsBase(BaseModel):
+    id: uuid.UUID
+    name: str
+    price: float
+    description: Optional[str] = None
+    is_active: bool
+    metadata: Optional[dict] = None
+    tags: Optional[list[str]] = None
+    category_id: int
+    status: ProductStatus
+    created_at: datetime.datetime
+    release_date: Optional[datetime.date] = None
+
+
+class ProductsCreate(BaseModel):
+    name: str
+    price: float
+    description: Optional[str] = None
+    metadata: Optional[dict] = None
+    tags: Optional[list[str]] = None
+    category_id: int
+    status: ProductStatus
+    release_date: Optional[datetime.date] = None
+
+
+class ProductsUpdate(BaseModel):
+    id: Optional[uuid.UUID] = None
+    name: Optional[str] = None
+    price: Optional[float] = None
+    description: Optional[str] = None
+    is_active: Optional[bool] = None
+    metadata: Optional[dict] = None
+    tags: Optional[list[str]] = None
+    category_id: Optional[int] = None
+    status: Optional[ProductStatus] = None
+    created_at: Optional[datetime.datetime] = None
+    release_date: Optional[datetime.date] = None
+
+
+class ProductsRead(BaseModel):
+    id: uuid.UUID
+    name: str
+    price: float
+    description: Optional[str] = None
+    is_active: bool
+    metadata: Optional[dict] = None
+    tags: Optional[list[str]] = None
+    category_id: int
+    status: ProductStatus
+    created_at: datetime.datetime
+    release_date: Optional[datetime.date] = None
