@@ -61,12 +61,21 @@ enum ModelVariant {
     Read,
 }
 
+/// Build the set of known enum type names from the schema.
+fn known_enum_names(schema: &DatabaseSchema) -> HashSet<String> {
+    schema.enums.iter().map(|e| e.name.clone()).collect()
+}
+
 /// Collect all Python imports needed by the schema into a sorted set.
 ///
 /// Adds `from pydantic import BaseModel` and `from typing import Optional` if any tables exist,
 /// `from enum import Enum` if any enums exist, and `import {module}` for each column type
 /// that requires a Python module import (e.g. `import uuid`, `import datetime`).
-fn collect_imports(schema: &DatabaseSchema, imports: &mut BTreeSet<String>) {
+fn collect_imports(
+    schema: &DatabaseSchema,
+    imports: &mut BTreeSet<String>,
+    known_enums: &HashSet<String>,
+) {
     if !schema.tables.is_empty() {
         imports.insert("from pydantic import BaseModel".into());
         imports.insert("from typing import Optional".into());
@@ -75,15 +84,13 @@ fn collect_imports(schema: &DatabaseSchema, imports: &mut BTreeSet<String>) {
         imports.insert("from enum import Enum".into());
     }
 
-    let known_enums: HashSet<String> = schema.enums.iter().map(|e| e.name.clone()).collect();
-
     for table in &schema.tables {
         for col in &table.columns {
             let mapped = map_column_type(
                 &col.data_type,
                 &col.udt_name,
                 &schema.array_element_types,
-                &known_enums,
+                known_enums,
             );
             if let Some(module) = mapped.import {
                 imports.insert(format!("import {}", module));
@@ -171,7 +178,13 @@ fn format_field(
 /// Class name is PascalCase(table_name) + variant suffix.
 /// Two blank lines precede each class (PEP 8).
 /// If no fields are included (e.g. Create with all PK/default columns), emits `    pass`.
-fn write_model(out: &mut String, table: &Table, variant: &ModelVariant, schema: &DatabaseSchema) {
+fn write_model(
+    out: &mut String,
+    table: &Table,
+    variant: &ModelVariant,
+    schema: &DatabaseSchema,
+    known_enums: &HashSet<String>,
+) {
     let suffix = match variant {
         ModelVariant::Base => "Base",
         ModelVariant::Create => "Create",
@@ -182,7 +195,6 @@ fn write_model(out: &mut String, table: &Table, variant: &ModelVariant, schema: 
 
     write!(out, "\n\nclass {}(BaseModel):\n", class_name).unwrap();
 
-    let known_enums: HashSet<String> = schema.enums.iter().map(|e| e.name.clone()).collect();
     let mut field_count = 0;
 
     for col in &table.columns {
@@ -193,7 +205,7 @@ fn write_model(out: &mut String, table: &Table, variant: &ModelVariant, schema: 
             &col.data_type,
             &col.udt_name,
             &schema.array_element_types,
-            &known_enums,
+            known_enums,
         );
         let field_line = format_field(&col.name, &mapped.python_type, col.is_nullable, variant);
         out.push_str(&field_line);
@@ -206,15 +218,15 @@ fn write_model(out: &mut String, table: &Table, variant: &ModelVariant, schema: 
 }
 
 /// Write all four model variants for each table in alphabetical order.
-fn write_models(out: &mut String, schema: &DatabaseSchema) {
+fn write_models(out: &mut String, schema: &DatabaseSchema, known_enums: &HashSet<String>) {
     let mut sorted_tables: Vec<&Table> = schema.tables.iter().collect();
     sorted_tables.sort_by_key(|t| &t.name);
 
     for table in sorted_tables {
-        write_model(out, table, &ModelVariant::Base, schema);
-        write_model(out, table, &ModelVariant::Create, schema);
-        write_model(out, table, &ModelVariant::Update, schema);
-        write_model(out, table, &ModelVariant::Read, schema);
+        write_model(out, table, &ModelVariant::Base, schema, known_enums);
+        write_model(out, table, &ModelVariant::Create, schema, known_enums);
+        write_model(out, table, &ModelVariant::Update, schema, known_enums);
+        write_model(out, table, &ModelVariant::Read, schema, known_enums);
     }
 }
 
@@ -231,12 +243,13 @@ fn write_models(out: &mut String, schema: &DatabaseSchema) {
 pub fn generate(schema: &DatabaseSchema) -> String {
     let mut out = String::new();
     let mut imports = BTreeSet::new();
+    let known_enums = known_enum_names(schema);
 
-    collect_imports(schema, &mut imports);
+    collect_imports(schema, &mut imports, &known_enums);
     write_header(&mut out);
     write_imports(&mut out, &imports);
     write_enums(&mut out, &schema.enums);
-    write_models(&mut out, schema);
+    write_models(&mut out, schema, &known_enums);
 
     out
 }
@@ -244,7 +257,7 @@ pub fn generate(schema: &DatabaseSchema) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::schema::{Column, DatabaseSchema, ForeignKey, PgEnum, Table};
+    use crate::schema::{Column, DatabaseSchema, PgEnum, Table};
     use std::collections::HashMap;
 
     // ── normalize_enum_variant tests ────────────────────────────────
@@ -667,8 +680,9 @@ mod tests {
     #[test]
     fn collect_imports_includes_pydantic_for_tables() {
         let schema = orders_schema();
+        let known_enums = known_enum_names(&schema);
         let mut imports = BTreeSet::new();
-        collect_imports(&schema, &mut imports);
+        collect_imports(&schema, &mut imports, &known_enums);
         assert!(imports.contains("from pydantic import BaseModel"));
         assert!(imports.contains("from typing import Optional"));
     }
@@ -676,16 +690,18 @@ mod tests {
     #[test]
     fn collect_imports_includes_enum_for_enums() {
         let schema = orders_schema();
+        let known_enums = known_enum_names(&schema);
         let mut imports = BTreeSet::new();
-        collect_imports(&schema, &mut imports);
+        collect_imports(&schema, &mut imports, &known_enums);
         assert!(imports.contains("from enum import Enum"));
     }
 
     #[test]
     fn collect_imports_includes_module_imports() {
         let schema = orders_schema();
+        let known_enums = known_enum_names(&schema);
         let mut imports = BTreeSet::new();
-        collect_imports(&schema, &mut imports);
+        collect_imports(&schema, &mut imports, &known_enums);
         assert!(imports.contains("import datetime"));
         assert!(imports.contains("import uuid"));
     }
@@ -693,8 +709,9 @@ mod tests {
     #[test]
     fn collect_imports_empty_schema() {
         let schema = empty_schema();
+        let known_enums = known_enum_names(&schema);
         let mut imports = BTreeSet::new();
-        collect_imports(&schema, &mut imports);
+        collect_imports(&schema, &mut imports, &known_enums);
         assert!(imports.is_empty());
     }
 
