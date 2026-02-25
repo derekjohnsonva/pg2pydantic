@@ -16,8 +16,23 @@ use crate::typemap::to_pascal_case;
 /// - If the result starts with a digit, prefix with `_`
 /// - If the result is empty, return `"_"`
 pub fn normalize_enum_variant(variant: &str) -> String {
-    // Stub — intentionally wrong for RED phase
-    todo!()
+    let trimmed = variant.trim();
+    let mut result = String::with_capacity(trimmed.len());
+    for ch in trimmed.chars() {
+        if ch == ' ' || ch == '-' {
+            result.push('_');
+        } else if ch.is_alphanumeric() || ch == '_' {
+            result.push(ch);
+        }
+        // else: strip non-alphanumeric, non-underscore characters
+    }
+    if result.is_empty() {
+        return "_".into();
+    }
+    if result.starts_with(|c: char| c.is_ascii_digit()) {
+        result.insert(0, '_');
+    }
+    result
 }
 
 /// Write Python `class {Name}(str, Enum):` blocks for each PostgreSQL enum type.
@@ -26,8 +41,14 @@ pub fn normalize_enum_variant(variant: &str) -> String {
 /// Variant names are normalized via `normalize_enum_variant`; values preserve
 /// the original PostgreSQL string in double quotes.
 fn write_enums(out: &mut String, enums: &[PgEnum]) {
-    // Stub — intentionally wrong for RED phase
-    todo!()
+    for pg_enum in enums {
+        let class_name = to_pascal_case(&pg_enum.name);
+        write!(out, "\n\nclass {}(str, Enum):\n", class_name).unwrap();
+        for variant in &pg_enum.variants {
+            let normalized = normalize_enum_variant(variant);
+            write!(out, "    {} = \"{}\"\n", normalized, variant).unwrap();
+        }
+    }
 }
 
 #[cfg(test)]
