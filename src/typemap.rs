@@ -16,18 +16,170 @@ pub struct MappedType {
 
 /// Convert a snake_case PostgreSQL name to PascalCase Python class name.
 /// "order_status" → "OrderStatus", "role" → "Role"
-pub fn to_pascal_case(_name: &str) -> String {
-    todo!("to_pascal_case not yet implemented")
+pub fn to_pascal_case(name: &str) -> String {
+    name.split('_')
+        .filter(|s| !s.is_empty())
+        .map(|segment| {
+            let mut chars = segment.chars();
+            match chars.next() {
+                None => String::new(),
+                Some(first) => {
+                    let upper: String = first.to_uppercase().collect();
+                    upper + chars.as_str()
+                }
+            }
+        })
+        .collect()
+}
+
+/// Map a scalar PostgreSQL type (by udt_name) to its Python type annotation.
+/// If udt_name is a known enum, returns the PascalCase class name.
+fn map_scalar_type(udt_name: &str, known_enums: &HashSet<String>) -> MappedType {
+    match udt_name {
+        // TYPE-04: Boolean
+        "bool" => MappedType {
+            python_type: "bool".into(),
+            import: None,
+        },
+
+        // TYPE-02: Integer variants
+        "int2" | "int4" | "int8" => MappedType {
+            python_type: "int".into(),
+            import: None,
+        },
+
+        // TYPE-03: Float variants
+        "float4" | "float8" | "numeric" => MappedType {
+            python_type: "float".into(),
+            import: None,
+        },
+
+        // TYPE-05: String variants
+        "text" | "varchar" | "bpchar" | "char" | "name" => MappedType {
+            python_type: "str".into(),
+            import: None,
+        },
+
+        // TYPE-01: UUID
+        "uuid" => MappedType {
+            python_type: "uuid.UUID".into(),
+            import: Some("uuid".into()),
+        },
+
+        // TYPE-06: JSON
+        "json" | "jsonb" => MappedType {
+            python_type: "dict".into(),
+            import: None,
+        },
+
+        // TYPE-07: Date/time variants
+        "timestamp" | "timestamptz" => MappedType {
+            python_type: "datetime.datetime".into(),
+            import: Some("datetime".into()),
+        },
+        "date" => MappedType {
+            python_type: "datetime.date".into(),
+            import: Some("datetime".into()),
+        },
+        "time" | "timetz" => MappedType {
+            python_type: "datetime.time".into(),
+            import: Some("datetime".into()),
+        },
+        "interval" => MappedType {
+            python_type: "datetime.timedelta".into(),
+            import: Some("datetime".into()),
+        },
+
+        // Edge cases — safe fallbacks
+        "bytea" => MappedType {
+            python_type: "bytes".into(),
+            import: None,
+        },
+        "inet" | "cidr" | "macaddr" | "macaddr8" => MappedType {
+            python_type: "str".into(),
+            import: None,
+        },
+        "money" => MappedType {
+            python_type: "str".into(),
+            import: None,
+        },
+        "oid" => MappedType {
+            python_type: "int".into(),
+            import: None,
+        },
+
+        // TYPE-09 fallback: check if it's a known enum before defaulting to str
+        other => {
+            if known_enums.contains(other) {
+                MappedType {
+                    python_type: to_pascal_case(other),
+                    import: None,
+                }
+            } else {
+                MappedType {
+                    python_type: "str".into(),
+                    import: None,
+                }
+            }
+        }
+    }
+}
+
+/// Map an array column type to `list[<inner_type>]`.
+/// Resolves inner type via the pg_type-derived array_element_types map.
+fn map_array_type(
+    udt_name: &str,
+    array_element_types: &HashMap<String, String>,
+    known_enums: &HashSet<String>,
+) -> MappedType {
+    let element_type_name = match array_element_types.get(udt_name) {
+        Some(name) => name.as_str(),
+        None => {
+            // Fallback: unknown array type → list[str]
+            return MappedType {
+                python_type: "list[str]".into(),
+                import: None,
+            };
+        }
+    };
+
+    let inner = map_scalar_type(element_type_name, known_enums);
+    MappedType {
+        python_type: format!("list[{}]", inner.python_type),
+        import: inner.import,
+    }
 }
 
 /// Map a PostgreSQL column to its Python type annotation.
+///
+/// Arguments:
+/// - `data_type`: from information_schema.columns.data_type ("integer", "ARRAY", "USER-DEFINED", etc.)
+/// - `udt_name`: from information_schema.columns.udt_name ("int4", "_text", "my_enum", etc.)
+/// - `array_element_types`: mapping from array udt_name (e.g. "_int4") to element udt_name (e.g. "int4")
+/// - `known_enums`: set of enum type names from DatabaseSchema.enums
 pub fn map_column_type(
-    _data_type: &str,
-    _udt_name: &str,
-    _array_element_types: &HashMap<String, String>,
-    _known_enums: &HashSet<String>,
+    data_type: &str,
+    udt_name: &str,
+    array_element_types: &HashMap<String, String>,
+    known_enums: &HashSet<String>,
 ) -> MappedType {
-    todo!("map_column_type not yet implemented")
+    match data_type {
+        "ARRAY" => map_array_type(udt_name, array_element_types, known_enums),
+        "USER-DEFINED" => {
+            if known_enums.contains(udt_name) {
+                MappedType {
+                    python_type: to_pascal_case(udt_name),
+                    import: None,
+                }
+            } else {
+                MappedType {
+                    python_type: "str".into(),
+                    import: None,
+                }
+            }
+        }
+        _ => map_scalar_type(udt_name, known_enums),
+    }
 }
 
 #[cfg(test)]
