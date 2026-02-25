@@ -106,7 +106,10 @@ Plans:
   1. If the output file already exists and the generated content is identical, the tool exits without modifying the file (timestamp unchanged)
   2. If the output file doesn't exist, or content differs, the new file is written atomically via the `tempfile` crate — a partial write cannot leave a corrupt file
   3. If the output directory does not exist, the tool creates it automatically before writing
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+- [ ] 05-01-PLAN.md — Add tempfile dependency, create output.rs (atomic/idempotent writer), wire full CLI pipeline in lib.rs
 
 ### Phase 6: Testing
 **Goal**: The type mapping, enum normalization, and code generation logic are covered by automated tests that will catch regressions before they reach CI.
