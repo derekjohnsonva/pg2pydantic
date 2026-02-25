@@ -12,7 +12,7 @@
 - [ ] **Phase 2: Schema Introspection** - Full PostgreSQL catalog queries producing an in-memory schema representation
 - [ ] **Phase 3: Type Mapping** - Complete PostgreSQL → Python type resolution, including arrays, enums, and USER-DEFINED types
 - [ ] **Phase 4: Code Generation** - Deterministic Python file output with all four model variants and enum classes
-- [ ] **Phase 5: File Output** - Atomic, idempotent file writing with directory creation
+- [x] **Phase 5: File Output** - Atomic, idempotent file writing with directory creation (completed 2026-02-25)
 - [ ] **Phase 6: Testing** - Unit and snapshot test coverage for type mapping, normalization, and generated output
 - [ ] **Phase 7: CI Integration** - GitHub Actions workflow enforcing schema drift detection
 
@@ -26,7 +26,7 @@
 | 2. Schema Introspection | 0/3 | Not started | - |
 | 3. Type Mapping | 0/2 | Not started | - |
 | 4. Code Generation | 0/2 | Not started | - |
-| 5. File Output | 1/1 | Complete | 2026-02-25 |
+| 5. File Output | 1/1 | Complete    | 2026-02-25 |
 | 6. Testing | 0/? | Not started | - |
 | 7. CI Integration | 0/? | Not started | - |
 
