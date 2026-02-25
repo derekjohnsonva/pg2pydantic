@@ -119,7 +119,10 @@ Plans:
   1. `cargo test` passes with unit tests covering all 9 PostgreSQL → Python type mapping cases (including arrays and USER-DEFINED)
   2. `cargo test` passes with unit tests covering enum value normalization edge cases: spaces, hyphens, leading digits, and Unicode characters
   3. `cargo test` passes with `insta` snapshot tests that verify the full generated output for at least one known fixture schema — any change to generation logic causes a snapshot diff
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+- [ ] 06-01-PLAN.md — Add insta snapshot tests with rich fixture schema exercising all type cases (TEST-01/02 already covered by existing tests)
 
 ### Phase 7: CI Integration
 **Goal**: Every push to the repository automatically validates that the committed `generated.py` matches what the tool would produce today — making schema drift impossible to miss.
