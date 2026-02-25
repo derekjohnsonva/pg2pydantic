@@ -2,6 +2,7 @@ pub mod cli;
 pub mod schema;
 pub mod introspect;
 pub mod typemap;
+pub mod codegen;
 
 use anyhow::{Context, Result};
 use clap::Parser;
