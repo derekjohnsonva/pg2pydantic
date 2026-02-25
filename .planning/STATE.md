@@ -10,7 +10,7 @@
 
 **What this is:** A Rust CLI tool that introspects a Supabase/PostgreSQL database schema and generates deterministic, production-grade Pydantic v2 models. Emits a single `generated.py` with typed `Base`, `Create`, `Update`, and `Read` model variants for every table, plus `str, Enum` classes for every PostgreSQL enum type.
 
-**Current Focus:** Phase 4 — Code Generation (In Progress)
+**Current Focus:** Phase 4 — Code Generation (Complete)
 
 ---
 
@@ -19,12 +19,12 @@
 | Field | Value |
 |-------|-------|
 | **Current Phase** | 4 — Code Generation |
-| **Current Plan** | 1 of N (04-01 complete) |
-| **Phase Status** | In Progress |
-| **Overall Progress** | 2/7 phases complete (Phase 4: 1/N plans done) |
+| **Current Plan** | 2 of 2 (04-02 complete) |
+| **Phase Status** | Complete |
+| **Overall Progress** | 3/7 phases complete (Phase 4: 2/2 plans done) |
 
 ```
-Progress: [██░░░░░] 2/7 phases (Phase 4: 1/N plans done)
+Progress: [███░░░░] 3/7 phases (Phase 4: 2/2 plans done)
 ```
 
 ---
@@ -36,7 +36,7 @@ Progress: [██░░░░░] 2/7 phases (Phase 4: 1/N plans done)
 | 1. Project Foundation | In Progress (2/6 plans done) | - |
 | 2. Schema Introspection | Complete (3/3 plans done) | 2026-02-24 |
 | 3. Type Mapping | Complete (2/2 plans done) | 2026-02-25 |
-| 4. Code Generation | In Progress (1/N plans done) | - |
+| 4. Code Generation | Complete (2/2 plans done) | 2026-02-25 |
 | 5. File Output | Not started | - |
 | 6. Testing | Not started | - |
 | 7. CI Integration | Not started | - |
@@ -69,6 +69,8 @@ Progress: [██░░░░░] 2/7 phases (Phase 4: 1/N plans done)
 | `interval` → `datetime.timedelta` | Correct Python equivalent, import datetime |
 | Trim whitespace before enum variant normalization | Spaces-only inputs produce `_` like empty string; hyphens-only produce underscores |
 | `write_enums` is private fn | Will be called by public `generate()` entry point in a later plan |
+| Table names PascalCase without singularization | `to_pascal_case("orders")` → `"Orders"` not `"Order"`; naive singularization is error-prone |
+| `known_enums` HashSet computed once in `generate()` | Eliminates redundant allocation per table per variant; passed to collect_imports and write_model |
 
 ---
 
@@ -124,9 +126,10 @@ Progress: [██░░░░░] 2/7 phases (Phase 4: 1/N plans done)
 | 03-type-mapping | 01 | 2min | 2 | 3 |
 | 03-type-mapping | 02 | 2min | 2 | 1 |
 | 04-code-generation | 01 | 2min | 2 | 2 |
+| 04-code-generation | 02 | 5min | 3 | 1 |
 
 ---
 
 *State initialized: 2026-02-24*
-*Last updated: 2026-02-25 — completed 04-01-PLAN.md*
-*Stopped at: Completed 04-01-PLAN.md — Enum generation done, ready for next code generation plan*
+*Last updated: 2026-02-25 — completed 04-02-PLAN.md*
+*Stopped at: Completed 04-02-PLAN.md — Full generate() function done, Phase 4 complete, ready for Phase 5 (File Output)*
