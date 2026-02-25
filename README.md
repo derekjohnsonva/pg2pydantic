@@ -25,7 +25,6 @@ Given a database with a `products` table and a `product_status` enum:
 import datetime
 import uuid
 from enum import Enum
-from typing import Optional
 
 from pydantic import BaseModel
 
@@ -41,10 +40,10 @@ class ProductsBase(BaseModel):
     id: uuid.UUID
     name: str
     price: float
-    description: Optional[str] = None
+    description: str | None = None
     is_active: bool
-    metadata: Optional[dict] = None
-    tags: Optional[list[str]] = None
+    metadata: dict | None = None
+    tags: list[str] | None = None
     category_id: int
     status: ProductStatus
     created_at: datetime.datetime
@@ -53,34 +52,34 @@ class ProductsBase(BaseModel):
 class ProductsCreate(BaseModel):
     name: str
     price: float
-    description: Optional[str] = None
-    metadata: Optional[dict] = None
-    tags: Optional[list[str]] = None
+    description: str | None = None
+    metadata: dict | None = None
+    tags: list[str] | None = None
     category_id: int
     status: ProductStatus
 
 
 class ProductsUpdate(BaseModel):
-    id: Optional[uuid.UUID] = None
-    name: Optional[str] = None
-    price: Optional[float] = None
-    description: Optional[str] = None
-    is_active: Optional[bool] = None
-    metadata: Optional[dict] = None
-    tags: Optional[list[str]] = None
-    category_id: Optional[int] = None
-    status: Optional[ProductStatus] = None
-    created_at: Optional[datetime.datetime] = None
+    id: uuid.UUID | None = None
+    name: str | None = None
+    price: float | None = None
+    description: str | None = None
+    is_active: bool | None = None
+    metadata: dict | None = None
+    tags: list[str] | None = None
+    category_id: int | None = None
+    status: ProductStatus | None = None
+    created_at: datetime.datetime | None = None
 
 
 class ProductsRead(BaseModel):
     id: uuid.UUID
     name: str
     price: float
-    description: Optional[str] = None
+    description: str | None = None
     is_active: bool
-    metadata: Optional[dict] = None
-    tags: Optional[list[str]] = None
+    metadata: dict | None = None
+    tags: list[str] | None = None
     category_id: int
     status: ProductStatus
     created_at: datetime.datetime

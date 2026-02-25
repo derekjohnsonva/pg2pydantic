@@ -68,7 +68,7 @@ fn known_enum_names(schema: &DatabaseSchema) -> HashSet<String> {
 
 /// Collect all Python imports needed by the schema into a sorted set.
 ///
-/// Adds `from pydantic import BaseModel` and `from typing import Optional` if any tables exist,
+/// Adds `from pydantic import BaseModel` if any tables exist,
 /// `from enum import Enum` if any enums exist, and `import {module}` for each column type
 /// that requires a Python module import (e.g. `import uuid`, `import datetime`).
 fn collect_imports(
@@ -78,7 +78,6 @@ fn collect_imports(
 ) {
     if !schema.tables.is_empty() {
         imports.insert("from pydantic import BaseModel".into());
-        imports.insert("from typing import Optional".into());
     }
     if !schema.enums.is_empty() {
         imports.insert("from enum import Enum".into());
@@ -153,8 +152,8 @@ fn should_include_field(col: &Column, table: &Table, variant: &ModelVariant) -> 
 
 /// Format a single field line for a model class.
 ///
-/// - Update variant: always `    {name}: Optional[{type}] = None`
-/// - Other variants: if nullable → `    {name}: Optional[{type}] = None`, else `    {name}: {type}`
+/// - Update variant: always `    {name}: {type} | None = None`
+/// - Other variants: if nullable → `    {name}: {type} | None = None`, else `    {name}: {type}`
 fn format_field(
     col_name: &str,
     python_type: &str,
@@ -162,10 +161,10 @@ fn format_field(
     variant: &ModelVariant,
 ) -> String {
     match variant {
-        ModelVariant::Update => format!("    {}: Optional[{}] = None\n", col_name, python_type),
+        ModelVariant::Update => format!("    {}: {} | None = None\n", col_name, python_type),
         _ => {
             if is_nullable {
-                format!("    {}: Optional[{}] = None\n", col_name, python_type)
+                format!("    {}: {} | None = None\n", col_name, python_type)
             } else {
                 format!("    {}: {}\n", col_name, python_type)
             }
@@ -483,7 +482,6 @@ mod tests {
             "import datetime\n",
             "import uuid\n",
             "from enum import Enum\n",
-            "from typing import Optional\n",
             "\n",
             "from pydantic import BaseModel\n",
             "\n",
@@ -498,29 +496,29 @@ mod tests {
             "    id: uuid.UUID\n",
             "    status: OrderStatus\n",
             "    total: float\n",
-            "    notes: Optional[str] = None\n",
+            "    notes: str | None = None\n",
             "    created_at: datetime.datetime\n",
             "\n",
             "\n",
             "class OrdersCreate(BaseModel):\n",
             "    status: OrderStatus\n",
             "    total: float\n",
-            "    notes: Optional[str] = None\n",
+            "    notes: str | None = None\n",
             "\n",
             "\n",
             "class OrdersUpdate(BaseModel):\n",
-            "    id: Optional[uuid.UUID] = None\n",
-            "    status: Optional[OrderStatus] = None\n",
-            "    total: Optional[float] = None\n",
-            "    notes: Optional[str] = None\n",
-            "    created_at: Optional[datetime.datetime] = None\n",
+            "    id: uuid.UUID | None = None\n",
+            "    status: OrderStatus | None = None\n",
+            "    total: float | None = None\n",
+            "    notes: str | None = None\n",
+            "    created_at: datetime.datetime | None = None\n",
             "\n",
             "\n",
             "class OrdersRead(BaseModel):\n",
             "    id: uuid.UUID\n",
             "    status: OrderStatus\n",
             "    total: float\n",
-            "    notes: Optional[str] = None\n",
+            "    notes: str | None = None\n",
             "    created_at: datetime.datetime\n",
         );
 
@@ -661,19 +659,19 @@ mod tests {
     #[test]
     fn format_field_nullable_base() {
         let result = format_field("notes", "str", true, &ModelVariant::Base);
-        assert_eq!(result, "    notes: Optional[str] = None\n");
+        assert_eq!(result, "    notes: str | None = None\n");
     }
 
     #[test]
     fn format_field_update_always_optional() {
         let result = format_field("email", "str", false, &ModelVariant::Update);
-        assert_eq!(result, "    email: Optional[str] = None\n");
+        assert_eq!(result, "    email: str | None = None\n");
     }
 
     #[test]
     fn format_field_nullable_update() {
         let result = format_field("notes", "str", true, &ModelVariant::Update);
-        assert_eq!(result, "    notes: Optional[str] = None\n");
+        assert_eq!(result, "    notes: str | None = None\n");
     }
 
     // ── collect_imports tests ───────────────────────────────────────
@@ -685,7 +683,7 @@ mod tests {
         let mut imports = BTreeSet::new();
         collect_imports(&schema, &mut imports, &known_enums);
         assert!(imports.contains("from pydantic import BaseModel"));
-        assert!(imports.contains("from typing import Optional"));
+        assert!(!imports.contains("from typing import Optional"));
     }
 
     #[test]
@@ -733,7 +731,6 @@ mod tests {
         imports.insert("import uuid".into());
         imports.insert("import datetime".into());
         imports.insert("from enum import Enum".into());
-        imports.insert("from typing import Optional".into());
         imports.insert("from pydantic import BaseModel".into());
 
         let mut out = String::new();
@@ -744,7 +741,6 @@ mod tests {
             "import datetime\n",
             "import uuid\n",
             "from enum import Enum\n",
-            "from typing import Optional\n",
             "\n",
             "from pydantic import BaseModel\n",
         );

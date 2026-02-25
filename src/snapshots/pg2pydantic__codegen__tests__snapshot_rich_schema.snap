@@ -7,7 +7,6 @@ expression: output
 import datetime
 import uuid
 from enum import Enum
-from typing import Optional
 
 from pydantic import BaseModel
 
@@ -22,74 +21,74 @@ class ProductStatus(str, Enum):
 class CategoriesBase(BaseModel):
     id: int
     name: str
-    parent_id: Optional[int] = None
+    parent_id: int | None = None
 
 
 class CategoriesCreate(BaseModel):
     name: str
-    parent_id: Optional[int] = None
+    parent_id: int | None = None
 
 
 class CategoriesUpdate(BaseModel):
-    id: Optional[int] = None
-    name: Optional[str] = None
-    parent_id: Optional[int] = None
+    id: int | None = None
+    name: str | None = None
+    parent_id: int | None = None
 
 
 class CategoriesRead(BaseModel):
     id: int
     name: str
-    parent_id: Optional[int] = None
+    parent_id: int | None = None
 
 
 class ProductsBase(BaseModel):
     id: uuid.UUID
     name: str
     price: float
-    description: Optional[str] = None
+    description: str | None = None
     is_active: bool
-    metadata: Optional[dict] = None
-    tags: Optional[list[str]] = None
+    metadata: dict | None = None
+    tags: list[str] | None = None
     category_id: int
     status: ProductStatus
     created_at: datetime.datetime
-    release_date: Optional[datetime.date] = None
+    release_date: datetime.date | None = None
 
 
 class ProductsCreate(BaseModel):
     name: str
     price: float
-    description: Optional[str] = None
-    metadata: Optional[dict] = None
-    tags: Optional[list[str]] = None
+    description: str | None = None
+    metadata: dict | None = None
+    tags: list[str] | None = None
     category_id: int
     status: ProductStatus
-    release_date: Optional[datetime.date] = None
+    release_date: datetime.date | None = None
 
 
 class ProductsUpdate(BaseModel):
-    id: Optional[uuid.UUID] = None
-    name: Optional[str] = None
-    price: Optional[float] = None
-    description: Optional[str] = None
-    is_active: Optional[bool] = None
-    metadata: Optional[dict] = None
-    tags: Optional[list[str]] = None
-    category_id: Optional[int] = None
-    status: Optional[ProductStatus] = None
-    created_at: Optional[datetime.datetime] = None
-    release_date: Optional[datetime.date] = None
+    id: uuid.UUID | None = None
+    name: str | None = None
+    price: float | None = None
+    description: str | None = None
+    is_active: bool | None = None
+    metadata: dict | None = None
+    tags: list[str] | None = None
+    category_id: int | None = None
+    status: ProductStatus | None = None
+    created_at: datetime.datetime | None = None
+    release_date: datetime.date | None = None
 
 
 class ProductsRead(BaseModel):
     id: uuid.UUID
     name: str
     price: float
-    description: Optional[str] = None
+    description: str | None = None
     is_active: bool
-    metadata: Optional[dict] = None
-    tags: Optional[list[str]] = None
+    metadata: dict | None = None
+    tags: list[str] | None = None
     category_id: int
     status: ProductStatus
     created_at: datetime.datetime
-    release_date: Optional[datetime.date] = None
+    release_date: datetime.date | None = None
