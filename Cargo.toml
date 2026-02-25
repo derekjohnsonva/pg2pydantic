@@ -2,6 +2,12 @@
 name = "pg2pydantic"
 version = "0.1.0"
 edition = "2024"
+description = "Generate Pydantic v2 models from a PostgreSQL database schema"
+license = "MIT"
+repository = "https://github.com/respondr/pg2pydantic"
+readme = "README.md"
+keywords = ["postgresql", "pydantic", "codegen", "supabase", "schema"]
+categories = ["command-line-utilities", "database"]
 
 [dependencies]
 tokio = { version = "1", features = ["full"] }
